@@ -1,0 +1,3366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homespun - Inventory Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #d4a574 0%, #c9915d 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fefdfb;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #d4a574 0%, #b8905f 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f7f9fc;
+            border-bottom: 2px solid #e1e8ed;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 14px;
+            font-weight: 600;
+            color: #657786;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            background: #f5ede4;
+        }
+
+        .tab.active {
+            color: #c9915d;
+            border-bottom: 3px solid #c9915d;
+            background: #fefdfb;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: #faf8f5;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #e1e8ed;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #14171a;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 13px;
+            color: #657786;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #d4a574 0%, #c9915d 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(201, 145, 93, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+        }
+
+        .btn-success {
+            background: #27ae60;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e1e8ed;
+        }
+
+        th {
+            background: #f7f9fc;
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #657786;
+        }
+
+        tr:hover {
+            background: #f7f9fc;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .alert.danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #d4a574 0%, #c9915d 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+            text-transform: uppercase;
+        }
+
+        .low-stock {
+            color: #e74c3c;
+            font-weight: 700;
+        }
+
+        .in-stock {
+            color: #27ae60;
+            font-weight: 700;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .action-buttons button {
+            flex: 1;
+            font-size: 12px;
+            padding: 8px 12px;
+        }
+
+        .scanner-container {
+            text-align: center;
+            padding: 40px;
+            background: #f7f9fc;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .scanner-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        #video-preview {
+            max-width: 100%;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .file-upload {
+            border: 2px dashed #667eea;
+            padding: 40px;
+            text-align: center;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .file-upload:hover {
+            background: #f7f9fc;
+        }
+
+        .file-upload input {
+            display: none;
+        }
+
+        .bom-preview {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .qr-code-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .notification-badge {
+            background: #e74c3c;
+            color: white;
+            border-radius: 12px;
+            padding: 2px 8px;
+            font-size: 11px;
+            margin-left: 8px;
+        }
+
+        .project-card {
+            background: #fefdfb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #c9915d;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .project-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .project-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #14171a;
+        }
+
+        .project-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .project-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e1e8ed;
+        }
+
+        .project-stat {
+            text-align: center;
+        }
+
+        .project-stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .project-stat-label {
+            font-size: 11px;
+            color: #657786;
+            text-transform: uppercase;
+        }
+
+        .shared-badge {
+            background: #3498db;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .supplier-link {
+            display: inline-block;
+            margin: 3px 5px 3px 0;
+            padding: 4px 8px;
+            background: #e8f0fe;
+            border-radius: 4px;
+            text-decoration: none;
+            color: #667eea;
+            font-size: 12px;
+            transition: background 0.2s;
+        }
+
+        .supplier-link:hover {
+            background: #d2e3fc;
+        }
+
+        .order-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #27ae60;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f7f9fc;
+        }
+
+        .order-number {
+            font-size: 16px;
+            font-weight: 700;
+            color: #14171a;
+        }
+
+        .order-status {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            color: white;
+            background: #27ae60;
+        }
+
+        .order-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .order-detail {
+            font-size: 13px;
+        }
+
+        .order-detail-label {
+            color: #657786;
+            font-size: 11px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .order-detail-value {
+            color: #14171a;
+            font-weight: 600;
+        }
+
+        .parts-required-table {
+            margin-top: 15px;
+            background: #f7f9fc;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .parts-required-table h4 {
+            margin-bottom: 10px;
+            color: #14171a;
+            font-size: 14px;
+        }
+
+        .inventory-status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .inventory-ok {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .inventory-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .inventory-critical {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .variant-mapping-item {
+            background: #f7f9fc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 2px solid #e1e8ed;
+        }
+
+        .variant-mapping-item:hover {
+            border-color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏺 Homespun Inventory Manager</h1>
+            <p class="subtitle">Track parts, manage BOM, and never run out of stock</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('dashboard')">📊 Dashboard</button>
+            <button class="tab" onclick="showTab('shopify')">🛒 Shopify Orders</button>
+            <button class="tab" onclick="showTab('scan')">📱 Scan Parts</button>
+            <button class="tab" onclick="showTab('parts')">📦 Parts Inventory</button>
+            <button class="tab" onclick="showTab('projects')">🎨 Projects</button>
+            <button class="tab" onclick="showTab('bom')">📋 Bill of Materials</button>
+            <button class="tab" onclick="showTab('alerts')">
+                🔔 Alerts
+                <span id="alert-badge" class="notification-badge" style="display: none;">0</span>
+            </button>
+        </div>
+
+        <div class="content">
+            <div id="alert-container"></div>
+
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-parts">0</div>
+                        <div class="stat-label">Total Part Types</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-value">$0</div>
+                        <div class="stat-label">Total Inventory Value</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="low-stock-count">0</div>
+                        <div class="stat-label">Low Stock Alerts</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="assemblies-possible">0</div>
+                        <div class="stat-label">Wheels Ready to Build</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Recent Activity</div>
+                    <div id="recent-activity">
+                        <p style="color: #95a5a6; text-align: center; padding: 20px;">No recent activity</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shopify Integration Tab -->
+            <div id="shopify" class="tab-content">
+                <div class="card">
+                    <div class="card-title">Shopify API Configuration</div>
+                    <p style="margin-bottom: 15px; color: #657786;">Connect your Shopify store to automatically track inventory when orders come in</p>
+                    
+                    <div class="input-group">
+                        <label>Shop Name</label>
+                        <input type="text" id="shopify-shop" placeholder="your-store.myshopify.com">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Admin API Access Token</label>
+                        <input type="password" id="shopify-token" placeholder="shpat_...">
+                        <p style="font-size: 12px; color: #657786; margin-top: 5px;">
+                            Get this from: Shopify Admin → Settings → Apps and sales channels → Develop apps
+                        </p>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button onclick="testShopifyConnection()">🔌 Test Connection</button>
+                        <button onclick="saveShopifySettings()" class="btn-success">💾 Save Settings</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Project-to-Variant Mapping</div>
+                    <p style="margin-bottom: 15px; color: #657786;">Map your Shopify product variants to inventory projects</p>
+                    
+                    <div id="variant-mappings">
+                        <p style="color: #95a5a6; text-align: center; padding: 20px;">
+                            Connect Shopify to load your product variants
+                        </p>
+                    </div>
+                    
+                    <button onclick="loadShopifyProducts()" style="width: 100%; margin-top: 15px;">
+                        🔄 Load Product Variants from Shopify
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Recent Orders</div>
+                    <div class="action-buttons" style="margin-bottom: 15px;">
+                        <button onclick="fetchShopifyOrders()">🔄 Fetch Latest Orders</button>
+                        <button onclick="toggleAutoSync()" id="auto-sync-btn" class="btn-secondary">▶️ Enable Auto-Sync</button>
+                    </div>
+                    
+                    <div id="shopify-orders">
+                        <p style="color: #95a5a6; text-align: center; padding: 20px;">
+                            No orders loaded. Click "Fetch Latest Orders" to begin.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scan Tab -->
+            <div id="scan" class="tab-content">
+                <div class="card">
+                    <div class="card-title">Scan Part Barcode/QR Code</div>
+                    <div class="scanner-container">
+                        <div class="scanner-icon">📷</div>
+                        <h3>Scan or Enter Part ID</h3>
+                        <p style="margin: 20px 0; color: #657786;">Use your camera to scan a barcode or manually enter the part ID</p>
+                        
+                        <div class="input-group">
+                            <input type="text" id="scan-input" placeholder="Enter Part ID or scan barcode" autofocus>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button onclick="startCamera()">📷 Use Camera</button>
+                            <button onclick="processScan()" class="btn-success">✓ Process Scan</button>
+                        </div>
+                        
+                        <video id="video-preview" autoplay></video>
+                    </div>
+                </div>
+
+                <div class="card" id="scan-result" style="display: none;">
+                    <div class="card-title">Scanned Part Details</div>
+                    <div id="scan-result-content"></div>
+                </div>
+            </div>
+
+            <!-- Projects Tab -->
+            <div id="projects" class="tab-content">
+                <div class="card">
+                    <div class="card-title">Add New Project</div>
+                    <div class="input-group">
+                        <label>Project Name</label>
+                        <input type="text" id="project-name" placeholder="e.g., Mini Pottery Wheel v1">
+                    </div>
+                    <div class="input-group">
+                        <label>Description</label>
+                        <textarea id="project-description" rows="3" placeholder="Describe this project..."></textarea>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="input-group">
+                            <label>Target Price ($)</label>
+                            <input type="number" id="project-price" value="0" min="0" step="0.01">
+                        </div>
+                        <div class="input-group">
+                            <label>Color/Badge</label>
+                            <select id="project-color">
+                                <option value="#667eea">Purple</option>
+                                <option value="#e74c3c">Red</option>
+                                <option value="#27ae60">Green</option>
+                                <option value="#3498db">Blue</option>
+                                <option value="#f39c12">Orange</option>
+                                <option value="#9b59b6">Violet</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button onclick="addProject()">➕ Add Project</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Your Projects</div>
+                    <div id="projects-list">
+                        <p style="color: #95a5a6; text-align: center; padding: 20px;">No projects yet. Add your first project above!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Parts Inventory Tab -->
+            <div id="parts" class="tab-content">
+                <div class="card">
+                    <div class="card-title">Import Parts from CSV</div>
+                    <div class="input-group">
+                        <label>Upload CSV File</label>
+                        <input type="file" id="csv-file-input" accept=".csv" style="padding: 8px;">
+                        <small style="color: #657786; margin-top: 5px; display: block;">
+                            CSV format: id,name,quantity,minStock,reorderQty,cost,supplier,location,notes
+                        </small>
+                    </div>
+                    <div class="action-buttons">
+                        <button onclick="importCSV()" class="btn-success">📥 Import CSV</button>
+                        <button onclick="downloadCSVTemplate()" class="btn-secondary">📄 Download Template</button>
+                        <button onclick="exportToCSV()" class="btn-secondary">📤 Export Current Inventory</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Add New Part</div>
+                    <div class="input-group">
+                        <label>Part ID</label>
+                        <input type="text" id="part-id" placeholder="e.g., MOTOR-001">
+                    </div>
+                    <div class="input-group">
+                        <label>Part Name</label>
+                        <input type="text" id="part-name" placeholder="e.g., DC Motor 12V">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="input-group">
+                            <label>Quantity in Stock</label>
+                            <input type="number" id="part-quantity" value="0" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label>Cost per Unit ($)</label>
+                            <input type="number" id="part-cost" value="0" min="0" step="0.01">
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="input-group">
+                            <label>Minimum Stock Level</label>
+                            <input type="number" id="part-min" value="10" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label>Reorder Quantity</label>
+                            <input type="number" id="part-reorder" value="50" min="0">
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="input-group">
+                            <label>Shipping Cost ($)</label>
+                            <input type="number" id="part-shipping-cost" value="0" min="0" step="0.01" placeholder="Cost per unit">
+                        </div>
+                        <div class="input-group">
+                            <label>Lead Time (days)</label>
+                            <input type="number" id="part-lead-time" value="0" min="0" placeholder="Delivery time in days">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Suppliers</label>
+                        <div id="suppliers-container">
+                            <div class="supplier-row" style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; margin-bottom: 10px;">
+                                <input type="text" class="supplier-name" placeholder="Supplier name">
+                                <input type="text" class="supplier-url" placeholder="https://supplier-url.com (optional)">
+                                <button onclick="removeSupplierRow(this)" class="btn-danger" style="padding: 8px 12px;">✕</button>
+                            </div>
+                        </div>
+                        <button onclick="addSupplierRow()" class="btn-secondary" style="margin-top: 10px; width: 100%;">+ Add Another Supplier</button>
+                    </div>
+                    <div class="input-group">
+                        <label>
+                            <input type="checkbox" id="has-variations" onchange="toggleVariations()"> This part has variations (colors, sizes, etc.)
+                        </label>
+                        <div id="variations-section" style="display: none; margin-top: 15px; padding: 15px; background: white; border-radius: 8px; border: 1px solid #e1e8ed;">
+                            <p style="font-size: 13px; color: #657786; margin-bottom: 10px;">Add variations like colors, sizes, or styles</p>
+                            <div id="variations-container">
+                                <div class="variation-row" style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; margin-bottom: 10px;">
+                                    <input type="text" class="variation-name" placeholder="Variation name (e.g., Blue)">
+                                    <input type="text" class="variation-sku" placeholder="SKU/Part ID suffix (e.g., -BLU)">
+                                    <button onclick="removeVariationRow(this)" class="btn-danger" style="padding: 8px 12px;">✕</button>
+                                </div>
+                            </div>
+                            <button onclick="addVariationRow()" class="btn-secondary" style="width: 100%;">+ Add Another Variation</button>
+                        </div>
+                    </div>
+                    <div class="action-buttons">
+                        <button onclick="addPart()">➕ Add Part</button>
+                        <button onclick="generateQRCode()" class="btn-secondary">🔲 Generate QR Code</button>
+                    </div>
+                </div>
+
+                <!-- View Parts by Supplier -->
+                <div class="card">
+                    <div class="card-title">View Parts by Supplier</div>
+                    <p style="color: #657786; margin-bottom: 15px;">See all parts available from each supplier to optimize shipping</p>
+                    <button onclick="showSupplierView()" class="btn-secondary">📋 Show Supplier Summary</button>
+                    <div id="supplier-view" style="margin-top: 15px;"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Parts List</div>
+                    <input type="text" id="search-parts" placeholder="🔍 Search parts..." style="margin-bottom: 15px;">
+                    
+                    <!-- Column Filters -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 15px; padding: 15px; background: #faf8f5; border-radius: 8px;">
+                        <input type="text" id="filter-part-id" placeholder="Filter by Part ID" style="padding: 8px;" oninput="applyPartsFilters()">
+                        <input type="text" id="filter-part-name" placeholder="Filter by Name" style="padding: 8px;" oninput="applyPartsFilters()">
+                        <select id="filter-status" style="padding: 8px;" onchange="applyPartsFilters()">
+                            <option value="">All Status</option>
+                            <option value="low">Low Stock</option>
+                            <option value="ok">In Stock</option>
+                        </select>
+                        <input type="number" id="filter-cost-min" placeholder="Min Cost" style="padding: 8px;" oninput="applyPartsFilters()">
+                        <input type="number" id="filter-cost-max" placeholder="Max Cost" style="padding: 8px;" oninput="applyPartsFilters()">
+                        <button onclick="clearPartsFilters()" class="btn-secondary" style="padding: 8px;">Clear Filters</button>
+                    </div>
+                    
+                    <!-- Bulk Edit Controls -->
+                    <div id="bulk-edit-controls" style="display: none; background: #f7f9fc; padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 2px solid #c9915d;">
+                        <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+                            <strong style="color: #c9915d;"><span id="selected-count">0</span> parts selected</strong>
+                            <input type="number" id="bulk-quantity-change" placeholder="Qty change (e.g., +50 or -10)" style="width: 200px;">
+                            <button onclick="applyBulkQuantityChange()" class="btn-success">Apply Quantity Change</button>
+                            <button onclick="openBulkEditModal()" class="btn-secondary">Edit Other Fields</button>
+                            <button onclick="clearSelection()" class="btn-danger">Clear Selection</button>
+                        </div>
+                    </div>
+
+                    <div style="overflow-x: auto;">
+                        <table id="parts-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="select-all-parts" onchange="toggleSelectAll()"></th>
+                                    <th onclick="sortPartsTable('id')" style="cursor: pointer;">Part ID <span id="sort-id" style="opacity: 0.3;">▼</span></th>
+                                    <th onclick="sortPartsTable('name')" style="cursor: pointer;">Name <span id="sort-name" style="opacity: 0.3;">▼</span></th>
+                                    <th onclick="sortPartsTable('quantity')" style="cursor: pointer;">Stock <span id="sort-quantity" style="opacity: 0.3;">▼</span></th>
+                                    <th onclick="sortPartsTable('status')" style="cursor: pointer;">Status <span id="sort-status" style="opacity: 0.3;">▼</span></th>
+                                    <th onclick="sortPartsTable('cost')" style="cursor: pointer;">Cost/Unit <span id="sort-cost" style="opacity: 0.3;">▼</span></th>
+                                    <th onclick="sortPartsTable('totalValue')" style="cursor: pointer;">Total Value <span id="sort-totalValue" style="opacity: 0.3;">▼</span></th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="parts-tbody">
+                                <tr>
+                                    <td colspan="8" style="text-align: center; color: #95a5a6; padding: 40px;">
+                                        No parts added yet. Add your first part above or import a BOM.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Bulk Edit Modal -->
+                <div id="bulk-edit-modal" class="modal">
+                    <div class="modal-content" style="max-width: 600px;">
+                        <div class="modal-header">
+                            Bulk Edit Selected Parts
+                            <button onclick="closeBulkEditModal()" style="float: right; background: #e74c3c; padding: 5px 10px;">✕</button>
+                        </div>
+                        <p style="color: #657786; margin-bottom: 20px;">Changes will apply to all <span id="bulk-edit-count">0</span> selected parts</p>
+                        
+                        <div class="input-group">
+                            <label>Cost Per Unit ($) - Leave blank to keep current values</label>
+                            <input type="number" id="bulk-cost" step="0.01" placeholder="Leave blank to skip">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Minimum Stock Level - Leave blank to keep current values</label>
+                            <input type="number" id="bulk-min-stock" placeholder="Leave blank to skip">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Reorder Quantity - Leave blank to keep current values</label>
+                            <input type="number" id="bulk-reorder-qty" placeholder="Leave blank to skip">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Location - Leave blank to keep current values</label>
+                            <input type="text" id="bulk-location" placeholder="Leave blank to skip">
+                        </div>
+                        
+                        <div class="action-buttons" style="margin-top: 20px;">
+                            <button onclick="applyBulkEdit()" class="btn-success">✓ Apply Changes</button>
+                            <button onclick="closeBulkEditModal()" class="btn-secondary">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOM Tab -->
+            <div id="bom" class="tab-content">
+                <div class="card">
+                    <div class="card-title">Select Project</div>
+                    <select id="bom-project-select" onchange="renderBOMTable()">
+                        <option value="">Select a project...</option>
+                    </select>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Import BOM from CSV</div>
+                    <p style="margin-bottom: 15px; color: #657786;">Import parts for the selected project from any CSV format</p>
+                    <div class="input-group">
+                        <label>Upload BOM CSV File</label>
+                        <input type="file" id="bom-csv-upload" accept=".csv" style="padding: 8px;">
+                    </div>
+                    <button onclick="processBOMCSV()" class="btn-success">📥 Upload & Map Columns</button>
+                    <div id="bom-preview" class="bom-preview"></div>
+                </div>
+
+                <!-- Column Mapping Modal -->
+                <div id="column-mapping-modal" class="modal">
+                    <div class="modal-content" style="max-width: 800px;">
+                        <div class="modal-header">
+                            Map CSV Columns to BOM Fields
+                            <button onclick="closeColumnMappingModal()" style="float: right; background: #e74c3c; padding: 5px 10px;">✕</button>
+                        </div>
+                        <p style="color: #657786; margin-bottom: 20px;">Select which columns from your CSV match each field. Preview shows first 3 rows.</p>
+                        
+                        <div id="column-mapping-fields"></div>
+                        
+                        <div id="bom-mapping-preview" style="margin-top: 20px; max-height: 300px; overflow: auto;"></div>
+                        
+                        <div class="action-buttons" style="margin-top: 20px;">
+                            <button onclick="confirmBOMImport()" class="btn-success">✓ Import BOM</button>
+                            <button onclick="closeColumnMappingModal()" class="btn-secondary">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" id="add-bom-part-card" style="display: none;">
+                    <div class="card-title">Add Part to BOM</div>
+                    <div class="input-group">
+                        <label>Select Part from Inventory</label>
+                        <select id="bom-part-select">
+                            <option value="">Select a part...</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Quantity Per Unit</label>
+                        <input type="number" id="bom-qty-per-unit" value="1" min="1">
+                    </div>
+                    <button onclick="addPartToBOM()">➕ Add to BOM</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Bill of Materials - <span id="bom-project-name">Select Project</span></div>
+                    <p style="margin-bottom: 15px; color: #657786;">Parts required for one unit</p>
+                    
+                    <!-- Column Filters -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 15px; padding: 15px; background: #faf8f5; border-radius: 8px;">
+                        <input type="text" id="filter-bom-id" placeholder="Filter by Part ID" style="padding: 8px;" oninput="applyBOMFilters()">
+                        <input type="text" id="filter-bom-name" placeholder="Filter by Name" style="padding: 8px;" oninput="applyBOMFilters()">
+                        <select id="filter-bom-shared" style="padding: 8px;" onchange="applyBOMFilters()">
+                            <option value="">All Parts</option>
+                            <option value="shared">Shared Only</option>
+                            <option value="unique">Unique Only</option>
+                        </select>
+                        <input type="number" id="filter-bom-leadtime-max" placeholder="Max Lead Time (days)" style="padding: 8px;" oninput="applyBOMFilters()">
+                        <button onclick="clearBOMFilters()" class="btn-secondary" style="padding: 8px;">Clear Filters</button>
+                    </div>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th onclick="sortBOMTable('id')" style="cursor: pointer;">Part ID <span id="bom-sort-id" style="opacity: 0.3;">▼</span></th>
+                                <th onclick="sortBOMTable('name')" style="cursor: pointer;">Part Name <span id="bom-sort-name" style="opacity: 0.3;">▼</span></th>
+                                <th onclick="sortBOMTable('qtyPerUnit')" style="cursor: pointer;">Qty per Unit <span id="bom-sort-qtyPerUnit" style="opacity: 0.3;">▼</span></th>
+                                <th onclick="sortBOMTable('stock')" style="cursor: pointer;">Available Stock <span id="bom-sort-stock" style="opacity: 0.3;">▼</span></th>
+                                <th onclick="sortBOMTable('cost')" style="cursor: pointer;">Cost/Unit <span id="bom-sort-cost" style="opacity: 0.3;">▼</span></th>
+                                <th onclick="sortBOMTable('shipping')" style="cursor: pointer;">Shipping/Unit <span id="bom-sort-shipping" style="opacity: 0.3;">▼</span></th>
+                                <th onclick="sortBOMTable('leadTime')" style="cursor: pointer;">Lead Time <span id="bom-sort-leadTime" style="opacity: 0.3;">▼</span></th>
+                                <th onclick="sortBOMTable('totalCost')" style="cursor: pointer;">Total Cost <span id="bom-sort-totalCost" style="opacity: 0.3;">▼</span></th>
+                                <th onclick="sortBOMTable('shared')" style="cursor: pointer;">Shared <span id="bom-sort-shared" style="opacity: 0.3;">▼</span></th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bom-tbody">
+                            <tr>
+                                <td colspan="10" style="text-align: center; color: #95a5a6; padding: 40px;">
+                                    Select a project to view its BOM
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div style="margin-top: 20px; padding: 15px; background: #faf8f5; border-radius: 8px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div>
+                                <p style="font-size: 14px; color: #657786; margin-bottom: 5px;">Material Cost (without shipping)</p>
+                                <p style="font-size: 20px; font-weight: 700; color: #c9915d;">$<span id="bom-material-cost">0.00</span></p>
+                            </div>
+                            <div>
+                                <p style="font-size: 14px; color: #657786; margin-bottom: 5px;">Total Shipping Cost</p>
+                                <p style="font-size: 20px; font-weight: 700; color: #c9915d;">$<span id="bom-shipping-cost">0.00</span></p>
+                            </div>
+                        </div>
+                        <div style="margin-top: 15px; padding-top: 15px; border-top: 2px solid #e1e8ed;">
+                            <p style="font-size: 14px; color: #657786; margin-bottom: 5px;">Total BOM Cost (with shipping)</p>
+                            <p style="font-size: 24px; font-weight: 700; color: #14171a;">$<span id="bom-total-cost">0.00</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts Tab -->
+            <div id="alerts" class="tab-content">
+                <div class="card">
+                    <div class="card-title">Low Stock Alerts</div>
+                    <div id="alerts-list">
+                        <p style="color: #95a5a6; text-align: center; padding: 20px;">No active alerts</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Alert Settings</div>
+                    <div class="input-group">
+                        <label>
+                            <input type="checkbox" id="email-notifications" checked> Enable email notifications (coming soon)
+                        </label>
+                    </div>
+                    <div class="input-group">
+                        <label>
+                            <input type="checkbox" id="browser-notifications" checked> Enable browser notifications
+                        </label>
+                    </div>
+                    <button onclick="testNotification()">🔔 Test Notification</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div id="qr-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Part QR Code</div>
+            <div class="qr-code-container" id="qr-code-display"></div>
+            <p style="text-align: center; color: #657786; margin: 10px 0;">Scan this code to quickly access this part</p>
+            <button onclick="closeModal()" style="width: 100%;">Close</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script>
+        // Data Storage
+        let inventory = JSON.parse(localStorage.getItem('inventory')) || [];
+        let projects = JSON.parse(localStorage.getItem('projects')) || [];
+        let boms = JSON.parse(localStorage.getItem('boms')) || {}; // Now keyed by project ID
+        let activityLog = JSON.parse(localStorage.getItem('activityLog')) || [];
+        let currentProjectId = localStorage.getItem('currentProjectId') || null;
+        
+        // Shopify Integration
+        let shopifySettings = JSON.parse(localStorage.getItem('shopifySettings')) || {
+            shop: '',
+            token: '',
+            variantMappings: {} // variantId -> projectId
+        };
+        let shopifyOrders = JSON.parse(localStorage.getItem('shopifyOrders')) || [];
+        let autoSyncEnabled = localStorage.getItem('autoSyncEnabled') === 'true';
+        let autoSyncInterval = null;
+
+        // Tab Management
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabName === 'dashboard') updateDashboard();
+            if (tabName === 'alerts') updateAlerts();
+            if (tabName === 'parts') renderPartsTable();
+            if (tabName === 'projects') renderProjectsList();
+            if (tabName === 'shopify') {
+                // Load saved settings
+                document.getElementById('shopify-shop').value = shopifySettings.shop || '';
+                document.getElementById('shopify-token').value = shopifySettings.token || '';
+                renderShopifyOrders();
+                
+                // Update auto-sync button state
+                const btn = document.getElementById('auto-sync-btn');
+                if (autoSyncEnabled) {
+                    btn.textContent = '⏸️ Disable Auto-Sync';
+                    btn.classList.remove('btn-secondary');
+                    btn.classList.add('btn-success');
+                } else {
+                    btn.textContent = '▶️ Enable Auto-Sync';
+                    btn.classList.remove('btn-success');
+                    btn.classList.add('btn-secondary');
+                }
+            }
+            if (tabName === 'bom') {
+                updateBOMProjectSelect();
+                updateBOMPartSelect();
+                renderBOMTable();
+            }
+        }
+
+        // Add Part
+        function addPart() {
+            const partId = document.getElementById('part-id').value.trim();
+            const partName = document.getElementById('part-name').value.trim();
+            const quantity = parseInt(document.getElementById('part-quantity').value);
+            const cost = parseFloat(document.getElementById('part-cost').value);
+            const minStock = parseInt(document.getElementById('part-min').value);
+            const reorderQty = parseInt(document.getElementById('part-reorder').value);
+            const shippingCost = parseFloat(document.getElementById('part-shipping-cost').value) || 0;
+            const leadTime = parseInt(document.getElementById('part-lead-time').value) || 0;
+            const suppliers = getSuppliersFromForm();
+            const hasVariations = document.getElementById('has-variations').checked;
+            const variations = hasVariations ? getVariationsFromForm() : [];
+
+            if (!partId || !partName) {
+                showAlert('Please fill in Part ID and Part Name', 'danger');
+                return;
+            }
+
+            // Check if part already exists
+            const existingIndex = inventory.findIndex(p => p.id === partId);
+            
+            if (existingIndex >= 0) {
+                showAlert('Part ID already exists! Use the edit function to modify.', 'warning');
+                return;
+            }
+
+            const newPart = {
+                id: partId,
+                name: partName,
+                quantity: quantity,
+                cost: cost,
+                minStock: minStock,
+                reorderQty: reorderQty,
+                shippingCost: shippingCost,
+                leadTime: leadTime,
+                suppliers: suppliers,
+                variations: variations,
+                dateAdded: new Date().toISOString()
+            };
+
+            inventory.push(newPart);
+            saveData();
+            
+            logActivity(`Added new part: ${partName} (${partId})`);
+            showAlert(`Part "${partName}" added successfully!`, 'success');
+            
+            // Clear form
+            document.getElementById('part-id').value = '';
+            document.getElementById('part-name').value = '';
+            document.getElementById('part-quantity').value = '0';
+            document.getElementById('part-cost').value = '0';
+            document.getElementById('part-min').value = '10';
+            document.getElementById('part-reorder').value = '50';
+            document.getElementById('part-shipping-cost').value = '0';
+            document.getElementById('part-lead-time').value = '0';
+            document.getElementById('has-variations').checked = false;
+            toggleVariations();
+            populateSuppliersForm([]);
+            
+            renderPartsTable();
+            updateDashboard();
+        }
+
+        // Render Parts Table
+        function renderPartsTable() {
+            const tbody = document.getElementById('parts-tbody');
+            const searchTerm = document.getElementById('search-parts').value.toLowerCase();
+            
+            // Get filter values
+            const filterPartId = document.getElementById('filter-part-id')?.value.toLowerCase() || '';
+            const filterPartName = document.getElementById('filter-part-name')?.value.toLowerCase() || '';
+            const filterStatus = document.getElementById('filter-status')?.value || '';
+            const filterCostMin = parseFloat(document.getElementById('filter-cost-min')?.value) || 0;
+            const filterCostMax = parseFloat(document.getElementById('filter-cost-max')?.value) || Infinity;
+            
+            if (inventory.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: #95a5a6; padding: 40px;">No parts added yet.</td></tr>';
+                return;
+            }
+
+            const filteredParts = inventory.filter(part => {
+                // Search filter
+                const matchesSearch = part.id.toLowerCase().includes(searchTerm) || 
+                                     part.name.toLowerCase().includes(searchTerm);
+                
+                // Column filters
+                const matchesPartId = !filterPartId || part.id.toLowerCase().includes(filterPartId);
+                const matchesPartName = !filterPartName || part.name.toLowerCase().includes(filterPartName);
+                
+                const isLowStock = part.quantity <= part.minStock;
+                const matchesStatus = !filterStatus || 
+                                     (filterStatus === 'low' && isLowStock) ||
+                                     (filterStatus === 'ok' && !isLowStock);
+                
+                const matchesCost = part.cost >= filterCostMin && part.cost <= filterCostMax;
+                
+                return matchesSearch && matchesPartId && matchesPartName && matchesStatus && matchesCost;
+            });
+
+            if (filteredParts.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: #95a5a6; padding: 40px;">No parts match the current filters.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filteredParts.map(part => {
+                const status = part.quantity <= part.minStock ? 
+                    `<span class="low-stock">⚠️ Low Stock</span>` : 
+                    `<span class="in-stock">✓ In Stock</span>`;
+                
+                const totalValue = (part.quantity * part.cost).toFixed(2);
+                
+                // Format suppliers as links
+                const suppliers = part.suppliers || (part.supplier ? [{name: part.supplier, url: ''}] : []);
+                const supplierLinks = suppliers.map(s => {
+                    if (s.url) {
+                        return `<a href="${s.url}" target="_blank" class="supplier-link">${s.name} 🔗</a>`;
+                    }
+                    return `<span class="supplier-link" style="background: #f7f9fc;">${s.name}</span>`;
+                }).join('');
+
+                return `
+                    <tr>
+                        <td><input type="checkbox" class="part-checkbox" data-part-id="${part.id}" onchange="updateBulkEditControls()"></td>
+                        <td><strong>${part.id}</strong></td>
+                        <td>
+                            ${part.name}
+                            ${supplierLinks ? '<br><div style="margin-top: 5px;">' + supplierLinks + '</div>' : ''}
+                        </td>
+                        <td>${part.quantity}</td>
+                        <td>${status}</td>
+                        <td>$${part.cost.toFixed(2)}</td>
+                        <td>$${totalValue}</td>
+                        <td>
+                            <button onclick="adjustStock('${part.id}', 1)" style="padding: 4px 8px; font-size: 12px;">+</button>
+                            <button onclick="adjustStock('${part.id}', -1)" style="padding: 4px 8px; font-size: 12px;">-</button>
+                            <button onclick="editPart('${part.id}')" class="btn-secondary" style="padding: 4px 8px; font-size: 12px;">✏️</button>
+                            <button onclick="deletePart('${part.id}')" class="btn-danger" style="padding: 4px 8px; font-size: 12px;">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            
+            updateBulkEditControls();
+        }
+
+        function applyPartsFilters() {
+            renderPartsTable();
+        }
+
+        function clearPartsFilters() {
+            document.getElementById('filter-part-id').value = '';
+            document.getElementById('filter-part-name').value = '';
+            document.getElementById('filter-status').value = '';
+            document.getElementById('filter-cost-min').value = '';
+            document.getElementById('filter-cost-max').value = '';
+            renderPartsTable();
+        }
+
+        // Parts Table Sorting
+        let partsSortColumn = null;
+        let partsSortAscending = true;
+
+        function sortPartsTable(column) {
+            // Toggle direction if clicking same column
+            if (partsSortColumn === column) {
+                partsSortAscending = !partsSortAscending;
+            } else {
+                partsSortColumn = column;
+                partsSortAscending = true;
+            }
+
+            // Update arrow indicators
+            ['id', 'name', 'quantity', 'status', 'cost', 'totalValue'].forEach(col => {
+                const arrow = document.getElementById(`sort-${col}`);
+                if (arrow) {
+                    if (col === column) {
+                        arrow.style.opacity = '1';
+                        arrow.textContent = partsSortAscending ? '▲' : '▼';
+                    } else {
+                        arrow.style.opacity = '0.3';
+                        arrow.textContent = '▼';
+                    }
+                }
+            });
+
+            // Sort the inventory array
+            inventory.sort((a, b) => {
+                let aVal, bVal;
+
+                switch (column) {
+                    case 'id':
+                        aVal = a.id.toLowerCase();
+                        bVal = b.id.toLowerCase();
+                        break;
+                    case 'name':
+                        aVal = a.name.toLowerCase();
+                        bVal = b.name.toLowerCase();
+                        break;
+                    case 'quantity':
+                        aVal = a.quantity;
+                        bVal = b.quantity;
+                        break;
+                    case 'status':
+                        aVal = a.quantity <= a.minStock ? 0 : 1; // Low stock first
+                        bVal = b.quantity <= b.minStock ? 0 : 1;
+                        break;
+                    case 'cost':
+                        aVal = a.cost;
+                        bVal = b.cost;
+                        break;
+                    case 'totalValue':
+                        aVal = a.quantity * a.cost;
+                        bVal = b.quantity * b.cost;
+                        break;
+                    default:
+                        return 0;
+                }
+
+                if (aVal < bVal) return partsSortAscending ? -1 : 1;
+                if (aVal > bVal) return partsSortAscending ? 1 : -1;
+                return 0;
+            });
+
+            renderPartsTable();
+        }
+
+        // Adjust Stock
+        function adjustStock(partId, change) {
+            const part = inventory.find(p => p.id === partId);
+            if (part) {
+                part.quantity = Math.max(0, part.quantity + change);
+                saveData();
+                logActivity(`${change > 0 ? 'Added' : 'Removed'} 1 unit of ${part.name}`);
+                renderPartsTable();
+                updateDashboard();
+                checkLowStock();
+            }
+        }
+
+        // Delete Part
+        function deletePart(partId) {
+            if (confirm('Are you sure you want to delete this part?')) {
+                const part = inventory.find(p => p.id === partId);
+                inventory = inventory.filter(p => p.id !== partId);
+                saveData();
+                logActivity(`Deleted part: ${part.name}`);
+                showAlert('Part deleted successfully', 'success');
+                renderPartsTable();
+                updateDashboard();
+            }
+        }
+
+        // Edit Part
+        function editPart(partId) {
+            const part = inventory.find(p => p.id === partId);
+            if (part) {
+                document.getElementById('part-id').value = part.id;
+                document.getElementById('part-name').value = part.name;
+                document.getElementById('part-quantity').value = part.quantity;
+                document.getElementById('part-cost').value = part.cost;
+                document.getElementById('part-min').value = part.minStock;
+                document.getElementById('part-reorder').value = part.reorderQty;
+                document.getElementById('part-shipping-cost').value = part.shippingCost || 0;
+                document.getElementById('part-lead-time').value = part.leadTime || 0;
+                
+                // Handle suppliers - convert from old format if needed
+                const suppliers = part.suppliers || (part.supplier ? [{name: part.supplier, url: ''}] : []);
+                populateSuppliersForm(suppliers);
+                
+                // Handle variations
+                if (part.variations && part.variations.length > 0) {
+                    document.getElementById('has-variations').checked = true;
+                    toggleVariations();
+                    populateVariationsForm(part.variations);
+                } else {
+                    document.getElementById('has-variations').checked = false;
+                    toggleVariations();
+                }
+                
+                showTab('parts');
+                document.getElementById('part-name').focus();
+            }
+        }
+
+        // CSV Import/Export Functions
+        function importCSV() {
+            const fileInput = document.getElementById('csv-file-input');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showAlert('Please select a CSV file first', 'warning');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const csv = e.target.result;
+                    const lines = csv.split('\n').filter(line => line.trim());
+                    
+                    if (lines.length < 2) {
+                        showAlert('CSV file is empty or invalid', 'danger');
+                        return;
+                    }
+
+                    // Parse header
+                    const header = lines[0].split(',').map(h => h.trim());
+                    
+                    // Expected columns
+                    const requiredCols = ['id', 'name', 'quantity', 'minStock', 'reorderQty', 'cost'];
+                    const missingCols = requiredCols.filter(col => !header.includes(col));
+                    
+                    if (missingCols.length > 0) {
+                        showAlert(`Missing required columns: ${missingCols.join(', ')}`, 'danger');
+                        return;
+                    }
+
+                    // Parse data rows
+                    const importedParts = [];
+                    let errorCount = 0;
+                    
+                    for (let i = 1; i < lines.length; i++) {
+                        const values = parseCSVLine(lines[i]);
+                        
+                        if (values.length !== header.length) {
+                            errorCount++;
+                            continue;
+                        }
+
+                        const part = {};
+                        header.forEach((col, idx) => {
+                            part[col] = values[idx];
+                        });
+
+                        // Validate and convert types
+                        if (!part.id || !part.name) {
+                            errorCount++;
+                            continue;
+                        }
+
+                        const newPart = {
+                            id: part.id.trim(),
+                            name: part.name.trim(),
+                            quantity: parseInt(part.quantity) || 0,
+                            minStock: parseInt(part.minStock) || 10,
+                            reorderQty: parseInt(part.reorderQty) || 50,
+                            cost: parseFloat(part.cost) || 0,
+                            suppliers: part.supplier ? [{name: part.supplier.trim(), url: ''}] : [],
+                            location: part.location || '',
+                            notes: part.notes || ''
+                        };
+
+                        importedParts.push(newPart);
+                    }
+
+                    if (importedParts.length === 0) {
+                        showAlert('No valid parts found in CSV file', 'danger');
+                        return;
+                    }
+
+                    // Ask user if they want to append or replace
+                    const action = confirm(
+                        `Found ${importedParts.length} parts to import.\n\n` +
+                        `Click OK to ADD these parts to your existing inventory.\n` +
+                        `Click Cancel to REPLACE your entire inventory with these parts.`
+                    );
+
+                    if (action) {
+                        // Append mode - check for duplicates
+                        let addedCount = 0;
+                        let skippedCount = 0;
+                        
+                        importedParts.forEach(newPart => {
+                            const existingIndex = inventory.findIndex(p => p.id === newPart.id);
+                            if (existingIndex >= 0) {
+                                skippedCount++;
+                            } else {
+                                inventory.push(newPart);
+                                addedCount++;
+                            }
+                        });
+
+                        showAlert(
+                            `Import complete! Added ${addedCount} parts. ` +
+                            (skippedCount > 0 ? `Skipped ${skippedCount} duplicates.` : ''),
+                            'success'
+                        );
+                    } else {
+                        // Replace mode
+                        inventory = importedParts;
+                        showAlert(`Imported ${importedParts.length} parts and replaced entire inventory`, 'success');
+                    }
+
+                    if (errorCount > 0) {
+                        showAlert(`Warning: ${errorCount} rows had errors and were skipped`, 'warning');
+                    }
+
+                    saveData();
+                    renderPartsTable();
+                    updateDashboard();
+                    logActivity(`Imported ${importedParts.length} parts from CSV`);
+                    
+                    // Clear file input
+                    fileInput.value = '';
+
+                } catch (error) {
+                    showAlert('Error parsing CSV file: ' + error.message, 'danger');
+                }
+            };
+
+            reader.readAsText(file);
+        }
+
+        // Helper function to parse CSV line (handles quoted values with commas)
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            result.push(current.trim());
+
+            return result;
+        }
+
+        function exportToCSV() {
+            if (inventory.length === 0) {
+                showAlert('No parts to export', 'warning');
+                return;
+            }
+
+            // Create CSV header
+            const header = 'id,name,quantity,minStock,reorderQty,cost,supplier,location,notes';
+            
+            // Create CSV rows
+            const rows = inventory.map(part => {
+                const supplier = part.suppliers && part.suppliers.length > 0 
+                    ? part.suppliers[0].name 
+                    : (part.supplier || '');
+                
+                return [
+                    part.id,
+                    `"${part.name}"`,
+                    part.quantity,
+                    part.minStock,
+                    part.reorderQty,
+                    part.cost,
+                    `"${supplier}"`,
+                    `"${part.location || ''}"`,
+                    `"${part.notes || ''}"`
+                ].join(',');
+            });
+
+            const csv = [header, ...rows].join('\n');
+
+            // Download file
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `pottery-parts-inventory-${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
+            showAlert('Inventory exported to CSV successfully', 'success');
+            logActivity('Exported inventory to CSV');
+        }
+
+        function downloadCSVTemplate() {
+            const template = `id,name,quantity,minStock,reorderQty,cost,supplier,location,notes
+MOTOR-001,"DC Motor 12V",50,10,50,2.50,"Alibaba Express","Shelf A1","12V 100RPM motor"
+WHEEL-001,"Pottery Wheel Base",25,5,20,15.00,"Local Supplier","Warehouse B","Aluminum base"
+BELT-001,"Drive Belt",100,20,100,0.75,"Amazon","Bin C3","Rubber timing belt"`;
+
+            const blob = new Blob([template], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'parts-inventory-template.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
+            showAlert('Template downloaded! Open it in Excel or any text editor', 'success');
+        }
+
+        // Project Management Functions
+        function addProject() {
+            const name = document.getElementById('project-name').value.trim();
+            const description = document.getElementById('project-description').value.trim();
+            const price = parseFloat(document.getElementById('project-price').value);
+            const color = document.getElementById('project-color').value;
+
+            if (!name) {
+                showAlert('Please enter a project name', 'warning');
+                return;
+            }
+
+            const projectId = 'PROJ-' + Date.now();
+            const newProject = {
+                id: projectId,
+                name: name,
+                description: description,
+                targetPrice: price,
+                color: color,
+                dateCreated: new Date().toISOString()
+            };
+
+            projects.push(newProject);
+            boms[projectId] = []; // Initialize empty BOM for this project
+            saveData();
+            
+            logActivity(`Created new project: ${name}`);
+            showAlert(`Project "${name}" created successfully!`, 'success');
+            
+            // Clear form
+            document.getElementById('project-name').value = '';
+            document.getElementById('project-description').value = '';
+            document.getElementById('project-price').value = '0';
+            
+            renderProjectsList();
+            updateDashboard();
+        }
+
+        function renderProjectsList() {
+            const projectsList = document.getElementById('projects-list');
+            
+            if (projects.length === 0) {
+                projectsList.innerHTML = '<p style="color: #95a5a6; text-align: center; padding: 20px;">No projects yet. Add your first project above!</p>';
+                return;
+            }
+
+            projectsList.innerHTML = projects.map(project => {
+                const projectBOM = boms[project.id] || [];
+                const bomCost = calculateBOMCost(project.id);
+                const unitsCanBuild = calculateUnitsCanBuild(project.id);
+                const partCount = projectBOM.length;
+
+                return `
+                    <div class="project-card" style="border-left-color: ${project.color};" onclick="selectProject('${project.id}')">
+                        <div class="project-header">
+                            <div class="project-title">${project.name}</div>
+                            <div class="project-badge" style="background: ${project.color};">
+                                ${partCount} parts
+                            </div>
+                        </div>
+                        <p style="color: #657786; margin: 10px 0;">${project.description || 'No description'}</p>
+                        <div class="project-stats">
+                            <div class="project-stat">
+                                <div class="project-stat-value">$${bomCost.toFixed(2)}</div>
+                                <div class="project-stat-label">BOM Cost</div>
+                            </div>
+                            <div class="project-stat">
+                                <div class="project-stat-value">$${project.targetPrice.toFixed(2)}</div>
+                                <div class="project-stat-label">Target Price</div>
+                            </div>
+                            <div class="project-stat">
+                                <div class="project-stat-value">${unitsCanBuild}</div>
+                                <div class="project-stat-label">Can Build</div>
+                            </div>
+                        </div>
+                        <div class="action-buttons" style="margin-top: 15px;">
+                            <button onclick="event.stopPropagation(); selectProject('${project.id}'); showTab('bom');" class="btn-secondary">📋 View BOM</button>
+                            <button onclick="event.stopPropagation(); editProject('${project.id}');" class="btn-secondary">✏️ Edit</button>
+                            <button onclick="event.stopPropagation(); deleteProject('${project.id}');" class="btn-danger">🗑️ Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectProject(projectId) {
+            currentProjectId = projectId;
+            localStorage.setItem('currentProjectId', projectId);
+            
+            const project = projects.find(p => p.id === projectId);
+            if (project) {
+                showAlert(`Selected project: ${project.name}`, 'success');
+            }
+        }
+
+        function editProject(projectId) {
+            const project = projects.find(p => p.id === projectId);
+            if (project) {
+                document.getElementById('project-name').value = project.name;
+                document.getElementById('project-description').value = project.description;
+                document.getElementById('project-price').value = project.targetPrice;
+                document.getElementById('project-color').value = project.color;
+                
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function deleteProject(projectId) {
+            const project = projects.find(p => p.id === projectId);
+            if (confirm(`Are you sure you want to delete project "${project.name}"? This will also delete its BOM.`)) {
+                projects = projects.filter(p => p.id !== projectId);
+                delete boms[projectId];
+                
+                if (currentProjectId === projectId) {
+                    currentProjectId = null;
+                    localStorage.removeItem('currentProjectId');
+                }
+                
+                saveData();
+                logActivity(`Deleted project: ${project.name}`);
+                showAlert('Project deleted successfully', 'success');
+                renderProjectsList();
+                updateDashboard();
+            }
+        }
+
+        function calculateBOMCost(projectId) {
+            const projectBOM = boms[projectId] || [];
+            let totalCost = 0;
+
+            projectBOM.forEach(bomItem => {
+                const part = inventory.find(p => p.id === bomItem.partId);
+                if (part) {
+                    totalCost += part.cost * bomItem.qtyPerUnit;
+                }
+            });
+
+            return totalCost;
+        }
+
+        function calculateUnitsCanBuild(projectId) {
+            const projectBOM = boms[projectId] || [];
+            let unitsCanBuild = Infinity;
+
+            if (projectBOM.length === 0) return 0;
+
+            projectBOM.forEach(bomItem => {
+                const part = inventory.find(p => p.id === bomItem.partId);
+                if (part) {
+                    const possible = Math.floor(part.quantity / bomItem.qtyPerUnit);
+                    unitsCanBuild = Math.min(unitsCanBuild, possible);
+                }
+            });
+
+            return unitsCanBuild === Infinity ? 0 : unitsCanBuild;
+        }
+
+        function updateBOMProjectSelect() {
+            const select = document.getElementById('bom-project-select');
+            select.innerHTML = '<option value="">Select a project...</option>' + 
+                projects.map(p => `<option value="${p.id}" ${p.id === currentProjectId ? 'selected' : ''}>${p.name}</option>`).join('');
+        }
+
+        function updateBOMPartSelect() {
+            const select = document.getElementById('bom-part-select');
+            select.innerHTML = '<option value="">Select a part...</option>' + 
+                inventory.map(p => `<option value="${p.id}">${p.name} (${p.id})</option>`).join('');
+        }
+
+        function addPartToBOM() {
+            if (!currentProjectId) {
+                showAlert('Please select a project first', 'warning');
+                return;
+            }
+
+            const partId = document.getElementById('bom-part-select').value;
+            const qtyPerUnit = parseInt(document.getElementById('bom-qty-per-unit').value);
+
+            if (!partId) {
+                showAlert('Please select a part', 'warning');
+                return;
+            }
+
+            const projectBOM = boms[currentProjectId] || [];
+            
+            // Check if part already in BOM
+            const existingIndex = projectBOM.findIndex(b => b.partId === partId);
+            if (existingIndex >= 0) {
+                projectBOM[existingIndex].qtyPerUnit = qtyPerUnit;
+            } else {
+                projectBOM.push({ partId, qtyPerUnit });
+            }
+
+            boms[currentProjectId] = projectBOM;
+            saveData();
+
+            const part = inventory.find(p => p.id === partId);
+            logActivity(`Added ${part.name} to BOM (${qtyPerUnit} per unit)`);
+            showAlert('Part added to BOM', 'success');
+
+            document.getElementById('bom-qty-per-unit').value = '1';
+            renderBOMTable();
+        }
+
+        // CSV Upload Handler
+        // BOM CSV Import with Column Mapping
+        let bomCSVData = null;
+        let bomColumnMapping = {};
+
+        function processBOMCSV() {
+            const projectSelect = document.getElementById('bom-project-select');
+            if (!projectSelect.value) {
+                showAlert('Please select a project first before importing BOM', 'warning');
+                return;
+            }
+
+            const fileInput = document.getElementById('bom-csv-upload');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showAlert('Please select a CSV file first', 'warning');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const csv = e.target.result;
+                    const lines = csv.split('\n').filter(line => line.trim());
+                    
+                    if (lines.length < 2) {
+                        showAlert('CSV file is empty or invalid', 'danger');
+                        return;
+                    }
+
+                    // Parse header and data
+                    const headers = parseCSVLine(lines[0]);
+                    const dataRows = [];
+                    
+                    for (let i = 1; i < Math.min(lines.length, 4); i++) { // Get first 3 data rows for preview
+                        dataRows.push(parseCSVLine(lines[i]));
+                    }
+
+                    // Store full CSV data
+                    bomCSVData = {
+                        headers: headers,
+                        allLines: lines,
+                        previewRows: dataRows
+                    };
+
+                    // Show column mapping modal
+                    showColumnMappingModal();
+
+                } catch (error) {
+                    showAlert('Error reading CSV file: ' + error.message, 'danger');
+                }
+            };
+
+            reader.readAsText(file);
+        }
+
+        function showColumnMappingModal() {
+            const modal = document.getElementById('column-mapping-modal');
+            const fieldsContainer = document.getElementById('column-mapping-fields');
+            
+            // Define required and optional fields for BOM
+            const fields = [
+                { key: 'partId', label: 'Part ID', required: true },
+                { key: 'partName', label: 'Part Name', required: true },
+                { key: 'qtyPerUnit', label: 'Quantity Per Unit', required: true },
+                { key: 'cost', label: 'Cost Per Unit', required: false },
+                { key: 'minStock', label: 'Minimum Stock', required: false },
+                { key: 'reorderQty', label: 'Reorder Quantity', required: false },
+                { key: 'supplier', label: 'Supplier', required: false },
+                { key: 'location', label: 'Location', required: false },
+                { key: 'notes', label: 'Notes', required: false }
+            ];
+
+            // Build mapping interface
+            let html = '<div style="display: grid; gap: 15px;">';
+            
+            fields.forEach(field => {
+                html += `
+                    <div class="input-group">
+                        <label>
+                            ${field.label} ${field.required ? '<span style="color: #e74c3c;">*</span>' : ''}
+                        </label>
+                        <select id="map-${field.key}" onchange="updateBOMMappingPreview()">
+                            <option value="">-- Do not import --</option>
+                            ${bomCSVData.headers.map((header, idx) => 
+                                `<option value="${idx}">${header}</option>`
+                            ).join('')}
+                        </select>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            fieldsContainer.innerHTML = html;
+
+            // Try to auto-map columns based on similar names
+            autoMapBOMColumns(fields);
+            
+            modal.classList.add('active');
+            updateBOMMappingPreview();
+        }
+
+        function autoMapBOMColumns(fields) {
+            fields.forEach(field => {
+                const select = document.getElementById(`map-${field.key}`);
+                if (!select) return;
+
+                // Look for similar column names
+                const searchTerms = {
+                    'partId': ['id', 'part id', 'part_id', 'partid', 'part number', 'part#', 'item id'],
+                    'partName': ['name', 'part name', 'part_name', 'partname', 'description', 'item name'],
+                    'qtyPerUnit': ['qty', 'quantity', 'qty per unit', 'qty_per_unit', 'amount', 'count'],
+                    'cost': ['cost', 'price', 'unit cost', 'unit_cost', 'unit price', 'unitprice'],
+                    'minStock': ['min', 'minimum', 'min stock', 'min_stock', 'minimum stock'],
+                    'reorderQty': ['reorder', 'reorder qty', 'reorder_qty', 'order qty'],
+                    'supplier': ['supplier', 'vendor', 'source'],
+                    'location': ['location', 'bin', 'shelf', 'storage'],
+                    'notes': ['notes', 'note', 'comments', 'description']
+                };
+
+                const terms = searchTerms[field.key] || [];
+                
+                for (let i = 0; i < bomCSVData.headers.length; i++) {
+                    const header = bomCSVData.headers[i].toLowerCase().trim();
+                    if (terms.some(term => header.includes(term))) {
+                        select.value = i;
+                        break;
+                    }
+                }
+            });
+        }
+
+        function updateBOMMappingPreview() {
+            const previewContainer = document.getElementById('bom-mapping-preview');
+            
+            // Build current mapping
+            bomColumnMapping = {
+                partId: document.getElementById('map-partId')?.value,
+                partName: document.getElementById('map-partName')?.value,
+                qtyPerUnit: document.getElementById('map-qtyPerUnit')?.value,
+                cost: document.getElementById('map-cost')?.value,
+                minStock: document.getElementById('map-minStock')?.value,
+                reorderQty: document.getElementById('map-reorderQty')?.value,
+                supplier: document.getElementById('map-supplier')?.value,
+                location: document.getElementById('map-location')?.value,
+                notes: document.getElementById('map-notes')?.value
+            };
+
+            // Check if required fields are mapped
+            const requiredMapped = bomColumnMapping.partId && bomColumnMapping.partName && bomColumnMapping.qtyPerUnit;
+            
+            if (!requiredMapped) {
+                previewContainer.innerHTML = '<p style="color: #e74c3c; padding: 10px; background: #f8d7da; border-radius: 8px;">⚠️ Please map all required fields (Part ID, Part Name, Quantity Per Unit)</p>';
+                return;
+            }
+
+            // Show preview of mapped data
+            let html = '<h4 style="margin-bottom: 10px;">Preview (first 3 rows):</h4>';
+            html += '<div style="overflow-x: auto;"><table style="font-size: 12px;">';
+            html += '<thead><tr>';
+            html += '<th>Part ID</th><th>Part Name</th><th>Qty/Unit</th><th>Cost</th>';
+            html += '</tr></thead><tbody>';
+
+            bomCSVData.previewRows.forEach(row => {
+                const partId = bomColumnMapping.partId !== '' ? row[parseInt(bomColumnMapping.partId)] : '';
+                const partName = bomColumnMapping.partName !== '' ? row[parseInt(bomColumnMapping.partName)] : '';
+                const qtyPerUnit = bomColumnMapping.qtyPerUnit !== '' ? row[parseInt(bomColumnMapping.qtyPerUnit)] : '';
+                const cost = bomColumnMapping.cost !== '' ? row[parseInt(bomColumnMapping.cost)] : 'N/A';
+
+                html += `<tr>
+                    <td>${partId}</td>
+                    <td>${partName}</td>
+                    <td>${qtyPerUnit}</td>
+                    <td>${cost}</td>
+                </tr>`;
+            });
+
+            html += '</tbody></table></div>';
+            previewContainer.innerHTML = html;
+        }
+
+        function closeColumnMappingModal() {
+            document.getElementById('column-mapping-modal').classList.remove('active');
+            bomCSVData = null;
+            bomColumnMapping = {};
+        }
+
+        function confirmBOMImport() {
+            if (!bomColumnMapping.partId || !bomColumnMapping.partName || !bomColumnMapping.qtyPerUnit) {
+                showAlert('Please map all required fields', 'warning');
+                return;
+            }
+
+            const projectSelect = document.getElementById('bom-project-select');
+            const projectId = projectSelect.value;
+            
+            if (!projectId) {
+                showAlert('Please select a project first', 'warning');
+                return;
+            }
+
+            try {
+                const importedParts = [];
+                const bomItems = [];
+
+                // Process all rows (skip header)
+                for (let i = 1; i < bomCSVData.allLines.length; i++) {
+                    const row = parseCSVLine(bomCSVData.allLines[i]);
+                    
+                    if (row.length < 2) continue;
+
+                    const partId = bomColumnMapping.partId !== '' ? row[parseInt(bomColumnMapping.partId)]?.trim() : '';
+                    const partName = bomColumnMapping.partName !== '' ? row[parseInt(bomColumnMapping.partName)]?.trim() : '';
+                    const qtyPerUnit = bomColumnMapping.qtyPerUnit !== '' ? parseInt(row[parseInt(bomColumnMapping.qtyPerUnit)]) : 1;
+                    
+                    if (!partId || !partName) continue;
+
+                    // Check if part already exists in inventory
+                    let existingPart = inventory.find(p => p.id === partId);
+                    
+                    if (!existingPart) {
+                        // Create new part
+                        const cost = bomColumnMapping.cost !== '' && row[parseInt(bomColumnMapping.cost)] 
+                            ? parseFloat(row[parseInt(bomColumnMapping.cost)]) 
+                            : 0;
+                        const minStock = bomColumnMapping.minStock !== '' && row[parseInt(bomColumnMapping.minStock)]
+                            ? parseInt(row[parseInt(bomColumnMapping.minStock)])
+                            : 10;
+                        const reorderQty = bomColumnMapping.reorderQty !== '' && row[parseInt(bomColumnMapping.reorderQty)]
+                            ? parseInt(row[parseInt(bomColumnMapping.reorderQty)])
+                            : 50;
+                        const supplier = bomColumnMapping.supplier !== '' && row[parseInt(bomColumnMapping.supplier)]
+                            ? row[parseInt(bomColumnMapping.supplier)]?.trim()
+                            : '';
+                        const location = bomColumnMapping.location !== '' && row[parseInt(bomColumnMapping.location)]
+                            ? row[parseInt(bomColumnMapping.location)]?.trim()
+                            : '';
+                        const notes = bomColumnMapping.notes !== '' && row[parseInt(bomColumnMapping.notes)]
+                            ? row[parseInt(bomColumnMapping.notes)]?.trim()
+                            : '';
+
+                        const newPart = {
+                            id: partId,
+                            name: partName,
+                            quantity: 0,
+                            minStock: minStock,
+                            reorderQty: reorderQty,
+                            cost: cost,
+                            suppliers: supplier ? [{name: supplier, url: ''}] : [],
+                            location: location,
+                            notes: notes,
+                            dateAdded: new Date().toISOString()
+                        };
+
+                        inventory.push(newPart);
+                        importedParts.push(newPart);
+                    }
+
+                    // Add to BOM
+                    bomItems.push({
+                        partId: partId,
+                        qtyPerUnit: qtyPerUnit || 1
+                    });
+                }
+
+                // Update BOM for selected project
+                boms[projectId] = bomItems;
+                currentProjectId = projectId;
+
+                saveData();
+                logActivity(`Imported BOM with ${bomItems.length} items for project`);
+                showAlert(`Successfully imported ${bomItems.length} BOM items! ${importedParts.length} new parts added to inventory.`, 'success');
+                
+                renderPartsTable();
+                renderBOMTable();
+                updateDashboard();
+                closeColumnMappingModal();
+                
+                // Clear file input
+                document.getElementById('bom-csv-upload').value = '';
+
+            } catch (error) {
+                showAlert('Error importing BOM: ' + error.message, 'danger');
+            }
+        }
+
+        // Keep old function name for compatibility but remove old implementation
+        function handleCSVUpload(event) {
+            // Deprecated - use processBOMCSV instead
+            showAlert('Please use the new "Upload & Map Columns" button', 'warning');
+        }
+
+        function parseCSV(text) {
+            // Deprecated - functionality moved to processBOMCSV
+        }
+
+        function confirmImport(parts, bomItems) {
+            // Deprecated - functionality moved to confirmBOMImport
+        }
+
+        // Render BOM Table
+        function renderBOMTable() {
+            const tbody = document.getElementById('bom-tbody');
+            const projectSelect = document.getElementById('bom-project-select');
+            const selectedProjectId = projectSelect.value;
+            
+            // Update current project
+            if (selectedProjectId) {
+                currentProjectId = selectedProjectId;
+                localStorage.setItem('currentProjectId', selectedProjectId);
+            }
+
+            const project = projects.find(p => p.id === currentProjectId);
+            
+            if (!currentProjectId || !project) {
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; color: #95a5a6; padding: 40px;">Select a project to view its BOM</td></tr>';
+                document.getElementById('bom-material-cost').textContent = '0.00';
+                document.getElementById('bom-shipping-cost').textContent = '0.00';
+                document.getElementById('bom-total-cost').textContent = '0.00';
+                document.getElementById('bom-project-name').textContent = 'Select Project';
+                document.getElementById('add-bom-part-card').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('bom-project-name').textContent = project.name;
+            document.getElementById('add-bom-part-card').style.display = 'block';
+
+            const projectBOM = boms[currentProjectId] || [];
+            
+            if (projectBOM.length === 0 || inventory.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; color: #95a5a6; padding: 40px;">No parts in BOM. Import CSV or add parts manually.</td></tr>';
+                document.getElementById('bom-material-cost').textContent = '0.00';
+                document.getElementById('bom-shipping-cost').textContent = '0.00';
+                document.getElementById('bom-total-cost').textContent = '0.00';
+                return;
+            }
+
+            // Get filter values
+            const filterBomId = document.getElementById('filter-bom-id')?.value.toLowerCase() || '';
+            const filterBomName = document.getElementById('filter-bom-name')?.value.toLowerCase() || '';
+            const filterBomShared = document.getElementById('filter-bom-shared')?.value || '';
+            const filterBomLeadTime = parseFloat(document.getElementById('filter-bom-leadtime-max')?.value) || Infinity;
+
+            let totalMaterialCost = 0;
+            let totalShippingCost = 0;
+
+            // Check which parts are shared across projects
+            const sharedParts = new Set();
+            Object.keys(boms).forEach(projId => {
+                if (projId !== currentProjectId) {
+                    boms[projId].forEach(bomItem => {
+                        if (projectBOM.find(b => b.partId === bomItem.partId)) {
+                            sharedParts.add(bomItem.partId);
+                        }
+                    });
+                }
+            });
+
+            const filteredBOM = projectBOM.filter(bomItem => {
+                const part = inventory.find(p => p.id === bomItem.partId);
+                if (!part) return false;
+                
+                const isShared = sharedParts.has(part.id);
+                const leadTime = part.leadTime || 0;
+                
+                // Apply filters
+                const matchesId = !filterBomId || part.id.toLowerCase().includes(filterBomId);
+                const matchesName = !filterBomName || part.name.toLowerCase().includes(filterBomName);
+                const matchesShared = !filterBomShared || 
+                                     (filterBomShared === 'shared' && isShared) ||
+                                     (filterBomShared === 'unique' && !isShared);
+                const matchesLeadTime = leadTime <= filterBomLeadTime;
+                
+                return matchesId && matchesName && matchesShared && matchesLeadTime;
+            });
+
+            if (filteredBOM.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; color: #95a5a6; padding: 40px;">No parts match the current filters.</td></tr>';
+                document.getElementById('bom-material-cost').textContent = '0.00';
+                document.getElementById('bom-shipping-cost').textContent = '0.00';
+                document.getElementById('bom-total-cost').textContent = '0.00';
+                return;
+            }
+
+            tbody.innerHTML = filteredBOM.map(bomItem => {
+                const part = inventory.find(p => p.id === bomItem.partId);
+                if (!part) return '';
+
+                const itemCost = part.cost * bomItem.qtyPerUnit;
+                const itemShipping = (part.shippingCost || 0) * bomItem.qtyPerUnit;
+                const itemTotal = itemCost + itemShipping;
+                totalMaterialCost += itemCost;
+                totalShippingCost += itemShipping;
+                const isShared = sharedParts.has(part.id);
+                const leadTime = part.leadTime || 0;
+                
+                // Show variations if they exist
+                let variationBadge = '';
+                if (part.variations && part.variations.length > 0) {
+                    variationBadge = `<br><span style="font-size: 11px; color: #c9915d;">📋 ${part.variations.length} variations</span>`;
+                }
+
+                return `
+                    <tr>
+                        <td><strong>${part.id}</strong></td>
+                        <td>${part.name}${variationBadge}</td>
+                        <td>${bomItem.qtyPerUnit}</td>
+                        <td>${part.quantity}</td>
+                        <td>$${part.cost.toFixed(2)}</td>
+                        <td>$${(part.shippingCost || 0).toFixed(2)}</td>
+                        <td>${leadTime} days</td>
+                        <td>$${itemTotal.toFixed(2)}</td>
+                        <td>${isShared ? '<span class="shared-badge">SHARED</span>' : '-'}</td>
+                        <td>
+                            <button onclick="removeFromBOM('${part.id}')" class="btn-danger" style="padding: 4px 8px; font-size: 12px;">Remove</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('bom-material-cost').textContent = totalMaterialCost.toFixed(2);
+            document.getElementById('bom-shipping-cost').textContent = totalShippingCost.toFixed(2);
+            document.getElementById('bom-total-cost').textContent = (totalMaterialCost + totalShippingCost).toFixed(2);
+        }
+
+        function applyBOMFilters() {
+            renderBOMTable();
+        }
+
+        function clearBOMFilters() {
+            document.getElementById('filter-bom-id').value = '';
+            document.getElementById('filter-bom-name').value = '';
+            document.getElementById('filter-bom-shared').value = '';
+            document.getElementById('filter-bom-leadtime-max').value = '';
+            renderBOMTable();
+        }
+
+        // BOM Table Sorting
+        let bomSortColumn = null;
+        let bomSortAscending = true;
+
+        function sortBOMTable(column) {
+            if (!currentProjectId) return;
+
+            // Toggle direction if clicking same column
+            if (bomSortColumn === column) {
+                bomSortAscending = !bomSortAscending;
+            } else {
+                bomSortColumn = column;
+                bomSortAscending = true;
+            }
+
+            // Update arrow indicators
+            ['id', 'name', 'qtyPerUnit', 'stock', 'cost', 'shipping', 'leadTime', 'totalCost', 'shared'].forEach(col => {
+                const arrow = document.getElementById(`bom-sort-${col}`);
+                if (arrow) {
+                    if (col === column) {
+                        arrow.style.opacity = '1';
+                        arrow.textContent = bomSortAscending ? '▲' : '▼';
+                    } else {
+                        arrow.style.opacity = '0.3';
+                        arrow.textContent = '▼';
+                    }
+                }
+            });
+
+            // Get current BOM
+            const projectBOM = boms[currentProjectId] || [];
+
+            // Check which parts are shared
+            const sharedParts = new Set();
+            Object.keys(boms).forEach(projId => {
+                if (projId !== currentProjectId) {
+                    boms[projId].forEach(bomItem => {
+                        if (projectBOM.find(b => b.partId === bomItem.partId)) {
+                            sharedParts.add(bomItem.partId);
+                        }
+                    });
+                }
+            });
+
+            // Sort the BOM array
+            projectBOM.sort((a, b) => {
+                const partA = inventory.find(p => p.id === a.partId);
+                const partB = inventory.find(p => p.id === b.partId);
+                
+                if (!partA || !partB) return 0;
+
+                let aVal, bVal;
+
+                switch (column) {
+                    case 'id':
+                        aVal = partA.id.toLowerCase();
+                        bVal = partB.id.toLowerCase();
+                        break;
+                    case 'name':
+                        aVal = partA.name.toLowerCase();
+                        bVal = partB.name.toLowerCase();
+                        break;
+                    case 'qtyPerUnit':
+                        aVal = a.qtyPerUnit;
+                        bVal = b.qtyPerUnit;
+                        break;
+                    case 'stock':
+                        aVal = partA.quantity;
+                        bVal = partB.quantity;
+                        break;
+                    case 'cost':
+                        aVal = partA.cost;
+                        bVal = partB.cost;
+                        break;
+                    case 'shipping':
+                        aVal = partA.shippingCost || 0;
+                        bVal = partB.shippingCost || 0;
+                        break;
+                    case 'leadTime':
+                        aVal = partA.leadTime || 0;
+                        bVal = partB.leadTime || 0;
+                        break;
+                    case 'totalCost':
+                        aVal = (partA.cost + (partA.shippingCost || 0)) * a.qtyPerUnit;
+                        bVal = (partB.cost + (partB.shippingCost || 0)) * b.qtyPerUnit;
+                        break;
+                    case 'shared':
+                        aVal = sharedParts.has(partA.id) ? 1 : 0;
+                        bVal = sharedParts.has(partB.id) ? 1 : 0;
+                        break;
+                    default:
+                        return 0;
+                }
+
+                if (aVal < bVal) return bomSortAscending ? -1 : 1;
+                if (aVal > bVal) return bomSortAscending ? 1 : -1;
+                return 0;
+            });
+
+            // Update the BOM in storage
+            boms[currentProjectId] = projectBOM;
+            saveData();
+            
+            renderBOMTable();
+        }
+
+        function removeFromBOM(partId) {
+            if (!currentProjectId) return;
+
+            if (confirm('Remove this part from the BOM?')) {
+                boms[currentProjectId] = boms[currentProjectId].filter(b => b.partId !== partId);
+                saveData();
+                
+                const part = inventory.find(p => p.id === partId);
+                logActivity(`Removed ${part.name} from BOM`);
+                showAlert('Part removed from BOM', 'success');
+                renderBOMTable();
+            }
+        }
+
+        // ===== SHOPIFY INTEGRATION FUNCTIONS =====
+
+        function saveShopifySettings() {
+            shopifySettings.shop = document.getElementById('shopify-shop').value.trim();
+            shopifySettings.token = document.getElementById('shopify-token').value.trim();
+            
+            localStorage.setItem('shopifySettings', JSON.stringify(shopifySettings));
+            showAlert('Shopify settings saved!', 'success');
+            logActivity('Updated Shopify settings');
+        }
+
+        async function testShopifyConnection() {
+            if (!shopifySettings.shop || !shopifySettings.token) {
+                showAlert('Please enter shop name and API token first', 'warning');
+                return;
+            }
+
+            try {
+                const response = await fetch(`https://${shopifySettings.shop}/admin/api/2024-01/shop.json`, {
+                    headers: {
+                        'X-Shopify-Access-Token': shopifySettings.token,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    showAlert(`✅ Connected to ${data.shop.name}!`, 'success');
+                    logActivity('Shopify connection successful');
+                } else {
+                    showAlert('Connection failed. Check your credentials.', 'danger');
+                }
+            } catch (error) {
+                showAlert('Connection error: ' + error.message, 'danger');
+            }
+        }
+
+        async function loadShopifyProducts() {
+            if (!shopifySettings.shop || !shopifySettings.token) {
+                showAlert('Please configure Shopify settings first', 'warning');
+                return;
+            }
+
+            try {
+                const response = await fetch(`https://${shopifySettings.shop}/admin/api/2024-01/products.json`, {
+                    headers: {
+                        'X-Shopify-Access-Token': shopifySettings.token,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch products');
+                }
+
+                const data = await response.json();
+                renderVariantMappings(data.products);
+                showAlert(`Loaded ${data.products.length} products`, 'success');
+            } catch (error) {
+                showAlert('Error loading products: ' + error.message, 'danger');
+            }
+        }
+
+        function renderVariantMappings(products) {
+            const container = document.getElementById('variant-mappings');
+            
+            if (!products || products.length === 0) {
+                container.innerHTML = '<p style="color: #95a5a6; text-align: center; padding: 20px;">No products found</p>';
+                return;
+            }
+
+            let html = '';
+            products.forEach(product => {
+                product.variants.forEach(variant => {
+                    const currentMapping = shopifySettings.variantMappings[variant.id] || '';
+                    
+                    html += `
+                        <div class="variant-mapping-item">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div style="flex: 1;">
+                                    <strong>${product.title}</strong>
+                                    ${variant.title !== 'Default Title' ? `<br><span style="color: #657786; font-size: 12px;">${variant.title}</span>` : ''}
+                                    <br><span style="color: #95a5a6; font-size: 11px;">SKU: ${variant.sku || 'N/A'}</span>
+                                </div>
+                                <div style="flex: 1;">
+                                    <select onchange="mapVariantToProject('${variant.id}', this.value)" style="width: 100%;">
+                                        <option value="">-- Select Project --</option>
+                                        ${projects.map(p => `
+                                            <option value="${p.id}" ${currentMapping === p.id ? 'selected' : ''}>
+                                                ${p.name}
+                                            </option>
+                                        `).join('')}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+
+            container.innerHTML = html;
+        }
+
+        function mapVariantToProject(variantId, projectId) {
+            if (projectId) {
+                shopifySettings.variantMappings[variantId] = projectId;
+                const project = projects.find(p => p.id === projectId);
+                logActivity(`Mapped variant ${variantId} to ${project.name}`);
+                showAlert('Variant mapping saved', 'success');
+            } else {
+                delete shopifySettings.variantMappings[variantId];
+            }
+            
+            localStorage.setItem('shopifySettings', JSON.stringify(shopifySettings));
+        }
+
+        async function fetchShopifyOrders() {
+            if (!shopifySettings.shop || !shopifySettings.token) {
+                showAlert('Please configure Shopify settings first', 'warning');
+                return;
+            }
+
+            try {
+                // Fetch recent orders
+                const response = await fetch(
+                    `https://${shopifySettings.shop}/admin/api/2024-01/orders.json?status=any&limit=50`,
+                    {
+                        headers: {
+                            'X-Shopify-Access-Token': shopifySettings.token,
+                            'Content-Type': 'application/json'
+                        }
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch orders');
+                }
+
+                const data = await response.json();
+                shopifyOrders = data.orders;
+                localStorage.setItem('shopifyOrders', JSON.stringify(shopifyOrders));
+                
+                renderShopifyOrders();
+                showAlert(`Loaded ${shopifyOrders.length} orders`, 'success');
+                logActivity(`Fetched ${shopifyOrders.length} Shopify orders`);
+            } catch (error) {
+                showAlert('Error fetching orders: ' + error.message, 'danger');
+            }
+        }
+
+        function renderShopifyOrders() {
+            const container = document.getElementById('shopify-orders');
+            
+            if (!shopifyOrders || shopifyOrders.length === 0) {
+                container.innerHTML = '<p style="color: #95a5a6; text-align: center; padding: 20px;">No orders found</p>';
+                return;
+            }
+
+            container.innerHTML = shopifyOrders.slice(0, 20).map(order => {
+                const orderDate = new Date(order.created_at).toLocaleDateString();
+                const orderTime = new Date(order.created_at).toLocaleTimeString();
+                
+                // Calculate required parts for this order
+                let partsRequired = [];
+                let canFulfill = true;
+                
+                order.line_items.forEach(item => {
+                    const projectId = shopifySettings.variantMappings[item.variant_id];
+                    if (projectId && boms[projectId]) {
+                        const projectBOM = boms[projectId];
+                        const quantity = item.quantity;
+                        
+                        projectBOM.forEach(bomItem => {
+                            const part = inventory.find(p => p.id === bomItem.partId);
+                            if (part) {
+                                const required = bomItem.qtyPerUnit * quantity;
+                                const existing = partsRequired.find(p => p.partId === bomItem.partId);
+                                
+                                if (existing) {
+                                    existing.required += required;
+                                } else {
+                                    partsRequired.push({
+                                        partId: bomItem.partId,
+                                        partName: part.name,
+                                        required: required,
+                                        available: part.quantity
+                                    });
+                                }
+                            }
+                        });
+                    }
+                });
+
+                // Check if we can fulfill
+                partsRequired.forEach(pr => {
+                    if (pr.available < pr.required) {
+                        canFulfill = false;
+                    }
+                });
+
+                const statusClass = canFulfill ? 'inventory-ok' : 'inventory-critical';
+                const statusText = canFulfill ? '✓ Can Fulfill' : '⚠️ Insufficient Stock';
+
+                return `
+                    <div class="order-card" style="border-left-color: ${canFulfill ? '#27ae60' : '#e74c3c'}">
+                        <div class="order-header">
+                            <div>
+                                <div class="order-number">Order #${order.order_number}</div>
+                                <div style="font-size: 12px; color: #657786; margin-top: 5px;">
+                                    ${orderDate} at ${orderTime}
+                                </div>
+                            </div>
+                            <div class="order-status" style="background: ${canFulfill ? '#27ae60' : '#e74c3c'}">
+                                ${order.financial_status}
+                            </div>
+                        </div>
+
+                        <div class="order-details">
+                            <div class="order-detail">
+                                <div class="order-detail-label">Customer</div>
+                                <div class="order-detail-value">${order.customer?.first_name || ''} ${order.customer?.last_name || 'Guest'}</div>
+                            </div>
+                            <div class="order-detail">
+                                <div class="order-detail-label">Items</div>
+                                <div class="order-detail-value">${order.line_items.length} item(s)</div>
+                            </div>
+                            <div class="order-detail">
+                                <div class="order-detail-label">Total</div>
+                                <div class="order-detail-value">$${order.total_price}</div>
+                            </div>
+                            <div class="order-detail">
+                                <div class="order-detail-label">Fulfillment Status</div>
+                                <div class="order-detail-value">
+                                    <span class="inventory-status ${statusClass}">${statusText}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        ${partsRequired.length > 0 ? `
+                            <div class="parts-required-table">
+                                <h4>Parts Required for This Order:</h4>
+                                <table style="width: 100%; font-size: 12px;">
+                                    <thead>
+                                        <tr>
+                                            <th>Part</th>
+                                            <th>Required</th>
+                                            <th>Available</th>
+                                            <th>After Fulfillment</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${partsRequired.map(pr => {
+                                            const after = pr.available - pr.required;
+                                            const part = inventory.find(p => p.id === pr.partId);
+                                            const statusClass = after < 0 ? 'inventory-critical' : 
+                                                               after < part.minStock ? 'inventory-warning' : 'inventory-ok';
+                                            
+                                            return `
+                                                <tr>
+                                                    <td><strong>${pr.partName}</strong></td>
+                                                    <td>${pr.required}</td>
+                                                    <td>${pr.available}</td>
+                                                    <td>${after}</td>
+                                                    <td><span class="inventory-status ${statusClass}">
+                                                        ${after < 0 ? '❌ Short' : after < part.minStock ? '⚠️ Low' : '✓ OK'}
+                                                    </span></td>
+                                                </tr>
+                                            `;
+                                        }).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="action-buttons" style="margin-top: 15px;">
+                                <button onclick="fulfillOrder('${order.id}')" ${!canFulfill ? 'disabled' : ''} class="btn-success">
+                                    ✓ Fulfill Order & Deduct Inventory
+                                </button>
+                                <a href="https://${shopifySettings.shop}/admin/orders/${order.id}" target="_blank" class="btn-secondary" style="display: inline-block; padding: 12px 24px; text-decoration: none; text-align: center;">
+                                    View in Shopify
+                                </a>
+                            </div>
+                        ` : `
+                            <p style="color: #95a5a6; font-size: 13px; margin-top: 10px;">
+                                ℹ️ No variant mappings found for items in this order. Please map variants to projects.
+                            </p>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function fulfillOrder(orderId) {
+            const order = shopifyOrders.find(o => o.id === orderId);
+            if (!order) return;
+
+            if (!confirm(`Fulfill order #${order.order_number} and deduct inventory?`)) {
+                return;
+            }
+
+            // Calculate and deduct parts
+            order.line_items.forEach(item => {
+                const projectId = shopifySettings.variantMappings[item.variant_id];
+                if (projectId && boms[projectId]) {
+                    const projectBOM = boms[projectId];
+                    const quantity = item.quantity;
+                    
+                    projectBOM.forEach(bomItem => {
+                        const part = inventory.find(p => p.id === bomItem.partId);
+                        if (part) {
+                            const required = bomItem.qtyPerUnit * quantity;
+                            part.quantity = Math.max(0, part.quantity - required);
+                        }
+                    });
+                }
+            });
+
+            saveData();
+            logActivity(`Fulfilled Shopify order #${order.order_number}`);
+            showAlert(`Order #${order.order_number} fulfilled! Inventory updated.`, 'success');
+            
+            renderShopifyOrders();
+            renderPartsTable();
+            updateDashboard();
+            checkLowStock();
+        }
+
+        function toggleAutoSync() {
+            autoSyncEnabled = !autoSyncEnabled;
+            localStorage.setItem('autoSyncEnabled', autoSyncEnabled);
+            
+            const btn = document.getElementById('auto-sync-btn');
+            
+            if (autoSyncEnabled) {
+                btn.textContent = '⏸️ Disable Auto-Sync';
+                btn.classList.remove('btn-secondary');
+                btn.classList.add('btn-success');
+                
+                // Sync every 5 minutes
+                autoSyncInterval = setInterval(fetchShopifyOrders, 5 * 60 * 1000);
+                showAlert('Auto-sync enabled! Orders will refresh every 5 minutes.', 'success');
+            } else {
+                btn.textContent = '▶️ Enable Auto-Sync';
+                btn.classList.remove('btn-success');
+                btn.classList.add('btn-secondary');
+                
+                if (autoSyncInterval) {
+                    clearInterval(autoSyncInterval);
+                }
+                showAlert('Auto-sync disabled', 'success');
+            }
+        }
+
+        // Update Dashboard
+        function updateDashboard() {
+            // Total parts
+            document.getElementById('total-parts').textContent = inventory.length;
+
+            // Total inventory value
+            const totalValue = inventory.reduce((sum, part) => sum + (part.quantity * part.cost), 0);
+            document.getElementById('total-value').textContent = '$' + totalValue.toFixed(2);
+
+            // Low stock count
+            const lowStockCount = inventory.filter(part => part.quantity <= part.minStock).length;
+            document.getElementById('low-stock-count').textContent = lowStockCount;
+
+            // Assemblies possible - show for current project if selected
+            let assembliesPossible = 0;
+            if (currentProjectId && boms[currentProjectId]) {
+                assembliesPossible = calculateUnitsCanBuild(currentProjectId);
+            } else if (projects.length > 0) {
+                // Show minimum across all projects
+                assembliesPossible = Math.min(...projects.map(p => calculateUnitsCanBuild(p.id)));
+            }
+            
+            const currentProject = projects.find(p => p.id === currentProjectId);
+            const labelText = currentProject ? `${currentProject.name} Ready` : 'Units Ready to Build';
+            document.getElementById('assemblies-possible').textContent = assembliesPossible;
+            document.querySelector('#assemblies-possible').parentElement.querySelector('.stat-label').textContent = labelText;
+
+            // Recent activity
+            const recentActivityDiv = document.getElementById('recent-activity');
+            if (activityLog.length === 0) {
+                recentActivityDiv.innerHTML = '<p style="color: #95a5a6; text-align: center; padding: 20px;">No recent activity</p>';
+            } else {
+                recentActivityDiv.innerHTML = activityLog.slice(-5).reverse().map(log => {
+                    const date = new Date(log.timestamp);
+                    return `<p style="padding: 8px; border-bottom: 1px solid #e1e8ed;">
+                        <strong>${date.toLocaleString()}</strong>: ${log.message}
+                    </p>`;
+                }).join('');
+            }
+
+            updateAlertBadge();
+        }
+
+        // Check Low Stock
+        function checkLowStock() {
+            const lowStockParts = inventory.filter(part => part.quantity <= part.minStock);
+            
+            if (lowStockParts.length > 0 && Notification.permission === 'granted') {
+                lowStockParts.forEach(part => {
+                    new Notification('Low Stock Alert', {
+                        body: `${part.name} is running low! Only ${part.quantity} units left. Reorder ${part.reorderQty} units.`,
+                        icon: '🔔'
+                    });
+                });
+            }
+        }
+
+        // Update Alerts
+        function updateAlerts() {
+            const lowStockParts = inventory.filter(part => part.quantity <= part.minStock);
+            const alertsList = document.getElementById('alerts-list');
+
+            if (lowStockParts.length === 0) {
+                alertsList.innerHTML = '<p style="color: #95a5a6; text-align: center; padding: 20px;">No active alerts</p>';
+                return;
+            }
+
+            alertsList.innerHTML = lowStockParts.map(part => {
+                const suppliers = part.suppliers || (part.supplier ? [{name: part.supplier, url: ''}] : []);
+                const supplierLinks = suppliers.map(s => {
+                    if (s.url) {
+                        return `<a href="${s.url}" target="_blank" class="supplier-link">${s.name} 🔗</a>`;
+                    }
+                    return `<span class="supplier-link" style="background: #f7f9fc;">${s.name}</span>`;
+                }).join('');
+
+                return `
+                <div class="card" style="background: #fff3cd; border-color: #ffeaa7;">
+                    <h4 style="color: #856404;">⚠️ ${part.name} (${part.id})</h4>
+                    <p><strong>Current Stock:</strong> ${part.quantity} units</p>
+                    <p><strong>Minimum Required:</strong> ${part.minStock} units</p>
+                    <p><strong>Recommended Reorder:</strong> ${part.reorderQty} units</p>
+                    ${supplierLinks ? '<p><strong>Suppliers:</strong><br>' + supplierLinks + '</p>' : ''}
+                    <div class="action-buttons">
+                        <button onclick="adjustStock('${part.id}', ${part.reorderQty})" class="btn-success">Mark as Ordered</button>
+                        <button onclick="editPart('${part.id}')" class="btn-secondary">Edit Part</button>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        // Update Alert Badge
+        function updateAlertBadge() {
+            const lowStockCount = inventory.filter(part => part.quantity <= part.minStock).length;
+            const badge = document.getElementById('alert-badge');
+            
+            if (lowStockCount > 0) {
+                badge.textContent = lowStockCount;
+                badge.style.display = 'inline';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        // Scanner Functions
+        let stream = null;
+
+        async function startCamera() {
+            try {
+                const video = document.getElementById('video-preview');
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'environment' } 
+                });
+                video.srcObject = stream;
+                video.style.display = 'block';
+                showAlert('Camera started! Position barcode in view', 'success');
+            } catch (err) {
+                showAlert('Camera access denied. Please use manual entry.', 'danger');
+            }
+        }
+
+        function processScan() {
+            const scanInput = document.getElementById('scan-input').value.trim();
+            
+            if (!scanInput) {
+                showAlert('Please enter a Part ID', 'warning');
+                return;
+            }
+
+            const part = inventory.find(p => p.id === scanInput);
+            
+            if (!part) {
+                showAlert('Part not found in inventory!', 'danger');
+                return;
+            }
+
+            // Stop camera if running
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                document.getElementById('video-preview').style.display = 'none';
+                stream = null;
+            }
+
+            // Show scan result
+            const resultDiv = document.getElementById('scan-result');
+            const contentDiv = document.getElementById('scan-result-content');
+            
+            contentDiv.innerHTML = `
+                <h3>${part.name}</h3>
+                <p><strong>Part ID:</strong> ${part.id}</p>
+                <p><strong>Current Stock:</strong> ${part.quantity} units</p>
+                <p><strong>Cost per Unit:</strong> $${part.cost.toFixed(2)}</p>
+                <p><strong>Status:</strong> ${part.quantity <= part.minStock ? '<span class="low-stock">⚠️ Low Stock</span>' : '<span class="in-stock">✓ In Stock</span>'}</p>
+                <div class="action-buttons">
+                    <button onclick="adjustStock('${part.id}', 1)" class="btn-success">➕ Add 1 Unit</button>
+                    <button onclick="adjustStock('${part.id}', -1)" class="btn-danger">➖ Remove 1 Unit</button>
+                </div>
+            `;
+            
+            resultDiv.style.display = 'block';
+            logActivity(`Scanned part: ${part.name} (${part.id})`);
+            
+            // Clear input
+            document.getElementById('scan-input').value = '';
+        }
+
+        // QR Code Generation
+        async function generateQRCode() {
+            const partId = document.getElementById('part-id').value.trim();
+            
+            if (!partId) {
+                showAlert('Please enter a Part ID first', 'warning');
+                return;
+            }
+
+            const part = inventory.find(p => p.id === partId);
+            if (!part) {
+                showAlert('Part not found. Add the part first.', 'danger');
+                return;
+            }
+
+            const modal = document.getElementById('qr-modal');
+            const qrDisplay = document.getElementById('qr-code-display');
+            
+            qrDisplay.innerHTML = '<canvas id="qr-canvas"></canvas><p><strong>' + part.name + '</strong><br>' + part.id + '</p>';
+            
+            const canvas = document.getElementById('qr-canvas');
+            QRCode.toCanvas(canvas, partId, { width: 200 }, function (error) {
+                if (error) console.error(error);
+            });
+            
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('qr-modal').classList.remove('active');
+        }
+
+        // Notifications
+        function testNotification() {
+            if (Notification.permission === 'granted') {
+                new Notification('Test Notification', {
+                    body: 'Notifications are working! You\'ll receive alerts for low stock.',
+                    icon: '🔔'
+                });
+            } else if (Notification.permission !== 'denied') {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        testNotification();
+                    }
+                });
+            } else {
+                showAlert('Notifications are blocked. Please enable them in your browser settings.', 'warning');
+            }
+        }
+
+        // Alert System
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alert-container');
+            const alert = document.createElement('div');
+            alert.className = `alert ${type}`;
+            alert.textContent = message;
+            alert.style.display = 'block';
+            
+            alertContainer.innerHTML = '';
+            alertContainer.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 5000);
+        }
+
+        // Activity Log
+        function logActivity(message) {
+            activityLog.push({
+                timestamp: new Date().toISOString(),
+                message: message
+            });
+            
+            // Keep only last 100 activities
+            if (activityLog.length > 100) {
+                activityLog = activityLog.slice(-100);
+            }
+            
+            saveData();
+        }
+
+        // Data Persistence
+        function saveData() {
+            localStorage.setItem('inventory', JSON.stringify(inventory));
+            localStorage.setItem('projects', JSON.stringify(projects));
+            localStorage.setItem('boms', JSON.stringify(boms));
+            localStorage.setItem('activityLog', JSON.stringify(activityLog));
+        }
+
+        // Search functionality
+        document.getElementById('search-parts').addEventListener('input', renderPartsTable);
+
+        // Scan input enter key
+        document.getElementById('scan-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                processScan();
+            }
+        });
+
+        // Request notification permission on load
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+
+        // Variation Management Functions
+        function toggleVariations() {
+            const checkbox = document.getElementById('has-variations');
+            const section = document.getElementById('variations-section');
+            section.style.display = checkbox.checked ? 'block' : 'none';
+        }
+
+        function addVariationRow() {
+            const container = document.getElementById('variations-container');
+            const newRow = document.createElement('div');
+            newRow.className = 'variation-row';
+            newRow.style.cssText = 'display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; margin-bottom: 10px;';
+            newRow.innerHTML = `
+                <input type="text" class="variation-name" placeholder="Variation name (e.g., Blue)">
+                <input type="text" class="variation-sku" placeholder="SKU/Part ID suffix (e.g., -BLU)">
+                <button onclick="removeVariationRow(this)" class="btn-danger" style="padding: 8px 12px;">✕</button>
+            `;
+            container.appendChild(newRow);
+        }
+
+        function removeVariationRow(button) {
+            const container = document.getElementById('variations-container');
+            if (container.children.length > 1) {
+                button.parentElement.remove();
+            } else {
+                showAlert('At least one variation row is required', 'warning');
+            }
+        }
+
+        function getVariationsFromForm() {
+            const rows = document.querySelectorAll('.variation-row');
+            const variations = [];
+            
+            rows.forEach(row => {
+                const name = row.querySelector('.variation-name').value.trim();
+                const sku = row.querySelector('.variation-sku').value.trim();
+                
+                if (name) {
+                    variations.push({ name, sku });
+                }
+            });
+            
+            return variations;
+        }
+
+        function populateVariationsForm(variations) {
+            const container = document.getElementById('variations-container');
+            container.innerHTML = '';
+            
+            if (!variations || variations.length === 0) {
+                addVariationRow();
+                return;
+            }
+            
+            variations.forEach(variation => {
+                const row = document.createElement('div');
+                row.className = 'variation-row';
+                row.style.cssText = 'display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; margin-bottom: 10px;';
+                row.innerHTML = `
+                    <input type="text" class="variation-name" value="${variation.name}" placeholder="Variation name">
+                    <input type="text" class="variation-sku" value="${variation.sku || ''}" placeholder="SKU suffix">
+                    <button onclick="removeVariationRow(this)" class="btn-danger" style="padding: 8px 12px;">✕</button>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        // Supplier Row Management
+        function addSupplierRow() {
+            const container = document.getElementById('suppliers-container');
+            const newRow = document.createElement('div');
+            newRow.className = 'supplier-row';
+            newRow.style.cssText = 'display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; margin-bottom: 10px;';
+            newRow.innerHTML = `
+                <input type="text" class="supplier-name" placeholder="Supplier name">
+                <input type="text" class="supplier-url" placeholder="https://supplier-url.com (optional)">
+                <button onclick="removeSupplierRow(this)" class="btn-danger" style="padding: 8px 12px;">✕</button>
+            `;
+            container.appendChild(newRow);
+        }
+
+        function removeSupplierRow(button) {
+            const container = document.getElementById('suppliers-container');
+            if (container.children.length > 1) {
+                button.parentElement.remove();
+            } else {
+                showAlert('At least one supplier row is required', 'warning');
+            }
+        }
+
+        function getSuppliersFromForm() {
+            const rows = document.querySelectorAll('.supplier-row');
+            const suppliers = [];
+            
+            rows.forEach(row => {
+                const name = row.querySelector('.supplier-name').value.trim();
+                const url = row.querySelector('.supplier-url').value.trim();
+                
+                if (name) {
+                    suppliers.push({ name, url });
+                }
+            });
+            
+            return suppliers;
+        }
+
+        function populateSuppliersForm(suppliers) {
+            const container = document.getElementById('suppliers-container');
+            container.innerHTML = '';
+            
+            if (!suppliers || suppliers.length === 0) {
+                addSupplierRow();
+                return;
+            }
+            
+            suppliers.forEach(supplier => {
+                const row = document.createElement('div');
+                row.className = 'supplier-row';
+                row.style.cssText = 'display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; margin-bottom: 10px;';
+                row.innerHTML = `
+                    <input type="text" class="supplier-name" value="${supplier.name}" placeholder="Supplier name">
+                    <input type="text" class="supplier-url" value="${supplier.url || ''}" placeholder="https://supplier-url.com (optional)">
+                    <button onclick="removeSupplierRow(this)" class="btn-danger" style="padding: 8px 12px;">✕</button>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        // Supplier View
+        function showSupplierView() {
+            const viewContainer = document.getElementById('supplier-view');
+            
+            // Group parts by supplier
+            const supplierMap = {};
+            
+            inventory.forEach(part => {
+                const suppliers = part.suppliers || (part.supplier ? [{name: part.supplier, url: ''}] : []);
+                
+                suppliers.forEach(supplier => {
+                    if (!supplier.name) return;
+                    
+                    if (!supplierMap[supplier.name]) {
+                        supplierMap[supplier.name] = {
+                            url: supplier.url,
+                            parts: []
+                        };
+                    }
+                    
+                    supplierMap[supplier.name].parts.push({
+                        id: part.id,
+                        name: part.name,
+                        quantity: part.quantity,
+                        cost: part.cost
+                    });
+                });
+            });
+            
+            if (Object.keys(supplierMap).length === 0) {
+                viewContainer.innerHTML = '<p style="color: #95a5a6; text-align: center; padding: 20px;">No suppliers found. Add suppliers to your parts.</p>';
+                return;
+            }
+            
+            let html = '';
+            
+            Object.keys(supplierMap).sort().forEach(supplierName => {
+                const supplier = supplierMap[supplierName];
+                const totalParts = supplier.parts.length;
+                const totalValue = supplier.parts.reduce((sum, part) => sum + (part.quantity * part.cost), 0);
+                
+                html += `
+                    <div class="card" style="background: white; margin-bottom: 15px;">
+                        <h4 style="color: #667eea; margin-bottom: 10px;">
+                            ${supplierName}
+                            ${supplier.url ? `<a href="${supplier.url}" target="_blank" style="margin-left: 10px; font-size: 14px;">🔗 Visit</a>` : ''}
+                        </h4>
+                        <p style="color: #657786; margin-bottom: 10px;">
+                            <strong>${totalParts}</strong> parts available | Total inventory value: <strong>$${totalValue.toFixed(2)}</strong>
+                        </p>
+                        <table style="font-size: 13px;">
+                            <thead>
+                                <tr>
+                                    <th>Part ID</th>
+                                    <th>Part Name</th>
+                                    <th>Stock</th>
+                                    <th>Cost/Unit</th>
+                                    <th>Total Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${supplier.parts.map(part => `
+                                    <tr>
+                                        <td>${part.id}</td>
+                                        <td>${part.name}</td>
+                                        <td>${part.quantity}</td>
+                                        <td>$${part.cost.toFixed(2)}</td>
+                                        <td>$${(part.quantity * part.cost).toFixed(2)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            });
+            
+            viewContainer.innerHTML = html;
+        }
+
+        // Bulk Edit Functions
+        function updateBulkEditControls() {
+            const checkboxes = document.querySelectorAll('.part-checkbox:checked');
+            const count = checkboxes.length;
+            const controls = document.getElementById('bulk-edit-controls');
+            
+            document.getElementById('selected-count').textContent = count;
+            
+            if (count > 0) {
+                controls.style.display = 'block';
+            } else {
+                controls.style.display = 'none';
+            }
+            
+            // Update select all checkbox
+            const allCheckboxes = document.querySelectorAll('.part-checkbox');
+            const selectAllCheckbox = document.getElementById('select-all-parts');
+            if (selectAllCheckbox) {
+                selectAllCheckbox.checked = allCheckboxes.length > 0 && count === allCheckboxes.length;
+            }
+        }
+
+        function toggleSelectAll() {
+            const selectAllCheckbox = document.getElementById('select-all-parts');
+            const checkboxes = document.querySelectorAll('.part-checkbox');
+            
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = selectAllCheckbox.checked;
+            });
+            
+            updateBulkEditControls();
+        }
+
+        function clearSelection() {
+            document.querySelectorAll('.part-checkbox').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            document.getElementById('select-all-parts').checked = false;
+            updateBulkEditControls();
+        }
+
+        function getSelectedPartIds() {
+            const checkboxes = document.querySelectorAll('.part-checkbox:checked');
+            return Array.from(checkboxes).map(cb => cb.dataset.partId);
+        }
+
+        function applyBulkQuantityChange() {
+            const input = document.getElementById('bulk-quantity-change');
+            const changeValue = input.value.trim();
+            
+            if (!changeValue) {
+                showAlert('Please enter a quantity change (e.g., +50 or -10)', 'warning');
+                return;
+            }
+            
+            const change = parseInt(changeValue);
+            if (isNaN(change)) {
+                showAlert('Invalid quantity. Use format: +50 or -10', 'danger');
+                return;
+            }
+            
+            const selectedIds = getSelectedPartIds();
+            if (selectedIds.length === 0) {
+                showAlert('No parts selected', 'warning');
+                return;
+            }
+            
+            let updated = 0;
+            selectedIds.forEach(partId => {
+                const part = inventory.find(p => p.id === partId);
+                if (part) {
+                    part.quantity = Math.max(0, part.quantity + change);
+                    updated++;
+                }
+            });
+            
+            saveData();
+            logActivity(`Bulk adjusted ${updated} parts by ${change > 0 ? '+' : ''}${change}`);
+            showAlert(`Updated ${updated} parts successfully!`, 'success');
+            renderPartsTable();
+            updateDashboard();
+            input.value = '';
+        }
+
+        function openBulkEditModal() {
+            const selectedIds = getSelectedPartIds();
+            if (selectedIds.length === 0) {
+                showAlert('No parts selected', 'warning');
+                return;
+            }
+            
+            document.getElementById('bulk-edit-count').textContent = selectedIds.length;
+            document.getElementById('bulk-edit-modal').classList.add('active');
+        }
+
+        function closeBulkEditModal() {
+            document.getElementById('bulk-edit-modal').classList.remove('active');
+            // Clear form
+            document.getElementById('bulk-cost').value = '';
+            document.getElementById('bulk-min-stock').value = '';
+            document.getElementById('bulk-reorder-qty').value = '';
+            document.getElementById('bulk-location').value = '';
+        }
+
+        function applyBulkEdit() {
+            const selectedIds = getSelectedPartIds();
+            if (selectedIds.length === 0) {
+                showAlert('No parts selected', 'warning');
+                return;
+            }
+            
+            const cost = document.getElementById('bulk-cost').value;
+            const minStock = document.getElementById('bulk-min-stock').value;
+            const reorderQty = document.getElementById('bulk-reorder-qty').value;
+            const location = document.getElementById('bulk-location').value;
+            
+            if (!cost && !minStock && !reorderQty && !location) {
+                showAlert('Please fill in at least one field to update', 'warning');
+                return;
+            }
+            
+            let updated = 0;
+            selectedIds.forEach(partId => {
+                const part = inventory.find(p => p.id === partId);
+                if (part) {
+                    if (cost) part.cost = parseFloat(cost);
+                    if (minStock) part.minStock = parseInt(minStock);
+                    if (reorderQty) part.reorderQty = parseInt(reorderQty);
+                    if (location) part.location = location;
+                    updated++;
+                }
+            });
+            
+            saveData();
+            logActivity(`Bulk edited ${updated} parts`);
+            showAlert(`Updated ${updated} parts successfully!`, 'success');
+            renderPartsTable();
+            updateDashboard();
+            closeBulkEditModal();
+            clearSelection();
+        }
+
+        // Initialize
+        updateDashboard();
+        renderPartsTable();
+        renderProjectsList();
+        updateBOMProjectSelect();
+        updateBOMPartSelect();
+        renderBOMTable();
+        updateAlerts();
+        
+        // Initialize auto-sync if enabled
+        if (autoSyncEnabled && shopifySettings.shop && shopifySettings.token) {
+            autoSyncInterval = setInterval(fetchShopifyOrders, 5 * 60 * 1000);
+        }
+    </script>
+</body>
+</html>
